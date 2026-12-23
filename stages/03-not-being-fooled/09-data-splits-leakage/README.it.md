@@ -1,28 +1,28 @@
-[ML Engineer from scratch](../../../README.it.md) / [Non farsi ingannare](../README.it.md)
+[ML Engineer from scratch](../../../README.it.md) / [Valutare bene un modello](../README.it.md)
 
-# Dividere i dati e fermare il leakage
+# Dividere i dati ed evitare il leakage
 
-Perché un modello perfetto in laboratorio fallisce il primo giorno.
+Perché un modello perfetto in laboratorio può fallire il primo giorno.
 
 [English](README.md) · Italiano &nbsp;|&nbsp; 60 min &nbsp;|&nbsp; [Codice](lesson.py) &nbsp;|&nbsp; [Apri in Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/03-not-being-fooled/09-data-splits-leakage/lesson.ipynb) &nbsp;|&nbsp; [Leggila sul sito](https://futureintelligence.space/academy/paths/ml-engineer/data-splits-leakage)
 
-## Perché ti serve
+## A cosa serve
 
-Il test set simula il futuro. Se dentro ci finisce un pezzo di passato, o se il training ha sbirciato, il numero che presenti è finzione. È l'errore più costoso del mestiere perché si presenta come un successo.
+Il test set serve a simulare il futuro. Se dentro ci finiscono dati già visti, o se nel training è entrato qualcosa del test, il numero che presenti non vale niente. È l'errore più costoso di questo lavoro, perché ha l'aspetto di un successo.
 
 ## Come funziona
 
-Servono tre insiemi: **training** per imparare, **validazione** per scegliere, **test** per misurare una volta sola. La domanda che guida la divisione è: *cosa sarà nuovo quando il modello lavorerà davvero?*
+Servono tre insiemi: **training** per imparare, **validation** per scegliere, **test** per misurare una volta sola. Per decidere come dividerli chiediti: *che cosa sarà nuovo quando il modello lavorerà davvero?*
 
-- Nuovi utenti, pazienti, negozi → dividi per **gruppo**.
-- Nuovi giorni → dividi per **tempo**: training prima, test dopo.
-- Classi rare → divisione **stratificata**.
+- Nuovi utenti, pazienti o negozi → dividi per **gruppo**.
+- Nuovi giorni → dividi per **tempo**, con il training prima e il test dopo.
+- Classi rare → usa uno split **stratificato**.
 
-Le fughe più comuni: preprocessing stimato su tutto, duplicati quasi identici tra le due parti, feature che esistono solo **dopo** l'evento da prevedere. Se il risultato è troppo bello, cerca la fuga prima di festeggiare.
+I casi di leakage più comuni sono tre: il preprocessing stimato su tutti i dati, i duplicati quasi identici finiti in entrambe le parti e le feature che esistono solo **dopo** l'evento da predire. Se il risultato è troppo bello, cerca il leakage prima di festeggiare.
 
-## Costruiscilo
+## Scriviamo il codice
 
-Etichette **completamente casuali**: nessun modello onesto può superare il 50%. Guarda quanto è facile ottenere numeri splendidi sbagliando la procedura.
+Usiamo etichette **completamente casuali**, su cui nessun modello onesto può superare il 50%. Guarda quanto è facile ottenere numeri splendidi sbagliando procedura.
 
 ```python
 import numpy as np
@@ -61,7 +61,7 @@ outside, inside = (np.mean([cv(s) for _ in range(20)]) for s in (False, True))
 print(f"features chosen outside the folds {outside:.0%}   inside {inside:.0%}")
 ```
 
-Eseguilo: `python learn.py run 9`. Sulla CPU di un portatile stampa (i tempi cambiano):
+Per eseguirlo: `python learn.py run 9`. Su un portatile, senza GPU, l'output è questo (i tempi possono cambiare):
 
 ```text
 split by row     100%   <- recognises the patient
@@ -71,55 +71,55 @@ features chosen outside the folds 84%   inside 50%
 
 ## In produzione
 
-Metti ogni trasformazione dentro una pipeline, così viene stimata solo sul fold giusto. Per ogni feature annota **quando** diventa disponibile e confrontala con il momento della previsione. Salva gli elenchi degli identificativi di ciascun insieme insieme al modello. Conserva un ultimo test intatto e contane gli usi: dopo dieci sguardi è diventato validazione.
+Metti ogni trasformazione dentro una pipeline, così viene stimata solo sul fold giusto. Per ogni feature annota **quando** diventa disponibile e confronta quella data con il momento della predizione. Insieme al modello salva l'elenco degli ID di ciascun insieme. Tieni da parte un ultimo test set e conta quante volte lo usi: dopo dieci sguardi è diventato un validation set.
 
-## Dove si rompe
+## Errori tipici
 
-- **La feature oracolo.** `data_chiusura_conto` predice benissimo l'abbandono: viene compilata quando il cliente è già andato via.
-- **Duplicati.** Immagini ridimensionate o testi copiati finiscono in entrambe le parti. Cerca somiglianze, non solo uguaglianze.
-- **Validazione incrociata casuale su serie temporali.** Il modello interpola tra ieri e domani.
+- **La feature che sa già la risposta.** `data_chiusura_conto` predice benissimo l'abbandono, ma viene compilata quando il cliente se n'è già andato.
+- **Duplicati.** Immagini ridimensionate e testi copiati finiscono da entrambe le parti. Cerca le somiglianze, non solo le copie identiche.
+- **Cross-validation casuale sulle serie temporali.** Il modello non deve fare altro che interpolare tra ieri e domani.
 
-## Esercizio: Divisioni che non barano
+## Esercizio: Split senza leakage
 
-Due divisioni che ti serviranno sempre e che un mescolamento casuale sbaglia: per gruppo (lo stesso paziente mai da entrambe le parti) e per tempo, con un intervallo che elimina le righe di training la cui etichetta non era ancora nota.
+Scrivi i due split che ti serviranno sempre e che un semplice shuffle sbaglia. Il primo è per gruppo, così lo stesso paziente non finisce mai da entrambe le parti. Il secondo è per tempo e lascia un intervallo, per scartare le righe di training la cui etichetta non era ancora nota.
 
-Completa [`exercise.py`](exercise.py), poi esegui dalla cartella principale del repository:
+Completa [`exercise.py`](exercise.py), poi lancia questo comando dalla cartella principale della repo:
 
 ```bash
 python learn.py check 9
 ```
 
-Sei bloccato? Leggi [`test_exercise.py`](test_exercise.py): mostra cosa deve fare ogni funzione. Quando hai finito, confronta con [`solution.py`](solution.py).
+Se ti blocchi, leggi [`test_exercise.py`](test_exercise.py): dai test si capisce che cosa deve fare ogni funzione. Quando hai finito, confronta il tuo codice con [`solution.py`](solution.py).
 
-## Prova tu
+## Tocca a te
 
-Prendi un notebook pubblico con risultati eccellenti e cerca una fuga di informazione. **È fatto quando** ne trovi una e mostri il punteggio prima e dopo la correzione, oppure documenti i sei controlli che non hanno rivelato nulla.
+Prendi un notebook pubblico con risultati eccellenti e cerca un caso di leakage. **Hai finito quando** ne trovi uno e mostri il punteggio prima e dopo la correzione, oppure quando hai documentato sei controlli che non hanno trovato nulla.
 
-## Controlla di aver capito
+## Mettiti alla prova
 
-**1. Hai 10 radiografie per paziente. Come dividi?**
+**1. Hai 10 radiografie per paziente. Come dividi i dati?**
 
 - **A.** Tutte le immagini di un paziente dalla stessa parte
-- **B.** A caso per immagine
+- **B.** A caso, immagine per immagine
 - **C.** Le prime 8 in training, le ultime 2 in test
 
 <details>
 <summary>Risposta</summary>
 
-**A.** Altrimenti il modello riconosce il paziente, non la malattia.
+**A.** Altrimenti il modello impara a riconoscere il paziente, non la malattia.
 
 </details>
 
-**2. Normalizzi l'intero dataset e poi dividi. È un problema?**
+**2. Normalizzi tutto il dataset e poi lo dividi. È un problema?**
 
-- **A.** No, è solo una scala
+- **A.** No, è solo un cambio di scala
 - **B.** Solo con le reti neurali
-- **C.** Sì: media e deviazione contengono informazioni del test
+- **C.** Sì: media e deviazione standard contengono informazioni del test set
 
 <details>
 <summary>Risposta</summary>
 
-**C.** Ogni trasformazione che impara dai dati va stimata solo sul training.
+**C.** Ogni trasformazione che impara qualcosa dai dati va stimata solo sul training set.
 
 </details>
 
@@ -130,4 +130,4 @@ Prendi un notebook pubblico con risultati eccellenti e cerca una fuga di informa
 
 ---
 
-[← 8. Clustering e PCA senza etichette](../../02-classic-models/08-clustering-pca/README.it.md) &nbsp;·&nbsp; [10. Metriche che rispondono alla domanda giusta →](../10-classification-metrics/README.it.md)
+[← 8. Clustering e PCA: lavorare senza etichette](../../02-classic-models/08-clustering-pca/README.it.md) &nbsp;·&nbsp; [10. Scegliere la metrica giusta →](../10-classification-metrics/README.it.md)

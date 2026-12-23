@@ -1,29 +1,29 @@
-[ML Engineer from scratch](../../../README.it.md) / [Tenerlo vivo](../README.it.md)
+[ML Engineer from scratch](../../../README.it.md) / [Monitorare e migliorare](../README.it.md)
 
-# A/B test per modelli
+# A/B test per i modelli
 
-Dimensione del campione, metriche guardiano e trappole statistiche.
+Dimensione del campione, metriche di controllo e trappole statistiche.
 
 [English](README.md) · Italiano &nbsp;|&nbsp; 60 min &nbsp;|&nbsp; [Codice](lesson.py) &nbsp;|&nbsp; [Apri in Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/06-keeping-it-alive/23-ab-testing/lesson.ipynb) &nbsp;|&nbsp; [Leggila sul sito](https://futureintelligence.space/academy/paths/ml-engineer/ab-testing)
 
-## Perché ti serve
+## A cosa serve
 
-Un modello può migliorare ogni metrica offline e non cambiare nulla per gli utenti, o peggiorare le cose. Solo un esperimento con assegnazione casuale separa l'effetto del modello da stagione, pubblicità e fortuna.
+Un modello può migliorare tutte le metriche offline e non cambiare nulla per gli utenti, o addirittura peggiorare le cose. Solo un esperimento con assegnazione casuale separa l'effetto del modello da stagionalità, pubblicità e fortuna.
 
 ## Come funziona
 
-Prima di iniziare scrivi quattro righe: ipotesi, metrica principale, effetto minimo che ti interessa, durata. Da qui ricavi il **campione**: per una conversione base `p` e un effetto assoluto `d`, circa `16 · p(1-p) / d²` utenti per gruppo (significatività 5%, potenza 80%).
+Prima di iniziare scrivi quattro righe: ipotesi, metrica principale, effetto minimo che ti interessa e durata. Da qui ricavi la **dimensione del campione**: con una conversione di base `p` e un effetto assoluto `d` servono circa `16 · p(1-p) / d²` utenti per gruppo (significatività 5%, potenza 80%).
 
 Durante il test:
-- assegna per **utente** con un hash, così ognuno vede sempre la stessa versione;
-- controlla le **metriche guardiano**: latenza, reclami, ricavi;
-- verifica che la proporzione tra i gruppi sia quella prevista. Se non lo è, il test è rotto e i risultati non valgono.
+- assegna le versioni per **utente** con un hash, così ognuno vede sempre la stessa;
+- tieni sotto controllo le **guardrail metric**: latenza, reclami, ricavi;
+- verifica che la proporzione tra i gruppi sia quella prevista. Se non lo è, c'è un errore nel test e i risultati non valgono.
 
-Alla fine riporta un **intervallo**, non solo un verdetto.
+Alla fine riporta un **intervallo di confidenza**, non solo un verdetto.
 
-## Costruiscilo
+## Scriviamo il codice
 
-Calcolo del campione, analisi, e una simulazione che mostra il danno di sbirciare ogni giorno.
+Calcoliamo la dimensione del campione, analizziamo i risultati e simuliamo cosa succede se si sbircia il p-value ogni giorno.
 
 ```python
 import hashlib, math
@@ -62,9 +62,9 @@ def false_alarm(peek, days=20, per_day=700, runs=2000):  # A and B are IDENTICAL
 print(f"false alarms: one look {false_alarm(False):.0%}, looking daily {false_alarm(True):.0%}")
 ```
 
-Guarda bene il risultato: l'effetto **esiste** (lo abbiamo inserito noi) eppure il p-value resta appena sopra 0,05. Con una potenza dell'80% succede una volta su cinque. "Non significativo" non vuol dire "nessun effetto": per questo si riporta l'intervallo.
+Guarda bene il risultato: l'effetto **c'è**, l'abbiamo inserito noi, eppure il p-value resta appena sopra 0,05. Con una potenza dell'80% succede una volta su cinque. "Non significativo" non vuol dire "nessun effetto", ed è per questo che si riporta l'intervallo.
 
-Eseguilo: `python learn.py run 23`. Sulla CPU di un portatile stampa (i tempi cambiano):
+Per eseguirlo: `python learn.py run 23`. Su un portatile, senza GPU, l'output è questo (i tempi possono cambiare):
 
 ```text
 to detect 10% -> 11% you need 14401 users per group; for 10% -> 10.5%, 57601
@@ -75,33 +75,33 @@ false alarms: one look 5%, looking daily 25%
 
 ## In produzione
 
-Fai durare il test settimane intere: il lunedì non somiglia al sabato. Se hai bisogno di guardare spesso, usa metodi **sequenziali** progettati per questo. Con poco traffico preferisci metriche più sensibili o tecniche come CUPED, che sottraggono il comportamento precedente dell'utente. Per i sistemi di ranking l'*interleaving* richiede molti meno utenti.
+Fai durare il test un numero intero di settimane, perché il lunedì non somiglia al sabato. Se hai bisogno di guardare spesso i risultati, usa metodi **sequenziali**, progettati apposta. Se il traffico è poco, scegli metriche più sensibili o tecniche come CUPED, che tolgono dal conto il comportamento precedente dell'utente. Per i sistemi di ranking c'è l'*interleaving*, che richiede molti meno utenti.
 
-## Dove si rompe
+## Errori tipici
 
-- **Venti metriche, una significativa.** Al 5% è proprio ciò che ti aspetti dal caso.
-- **Gruppi che si influenzano.** In un marketplace le scorte vendute a B mancano ad A. Dividi per città o per periodo.
-- **Effetto novità.** I clic salgono perché è diverso, poi tornano come prima. Guarda l'andamento settimana per settimana.
+- **Venti metriche, una significativa.** Con una soglia del 5% è esattamente quello che ti aspetti dal caso.
+- **Gruppi che si influenzano a vicenda.** In un marketplace le scorte vendute al gruppo B mancano al gruppo A. Dividi per città o per periodo.
+- **Effetto novità.** I clic salgono perché c'è qualcosa di diverso, poi tornano come prima. Guarda l'andamento settimana per settimana.
 
-## Esercizio: Stesso test, metà degli utenti
+## Esercizio: Stesso A/B test, metà degli utenti
 
-Chi ha speso molto il mese scorso spenderà molto anche questo, con o senza la tua modifica. CUPED toglie quella parte prevedibile e restringe l'intervallo gratis. Prima di fidarti di un risultato, però, controlla che la divisione stessa non sia guasta.
+Chi ha speso molto il mese scorso spenderà molto anche questo mese, con o senza la tua modifica. CUPED elimina questa parte prevedibile e restringe l'intervallo di confidenza a costo zero. Prima di fidarti del risultato, però, controlla che gli utenti siano stati divisi correttamente tra i due gruppi.
 
-Completa [`exercise.py`](exercise.py), poi esegui dalla cartella principale del repository:
+Completa [`exercise.py`](exercise.py), poi lancia questo comando dalla cartella principale della repo:
 
 ```bash
 python learn.py check 23
 ```
 
-Sei bloccato? Leggi [`test_exercise.py`](test_exercise.py): mostra cosa deve fare ogni funzione. Quando hai finito, confronta con [`solution.py`](solution.py).
+Se ti blocchi, leggi [`test_exercise.py`](test_exercise.py): dai test si capisce che cosa deve fare ogni funzione. Quando hai finito, confronta il tuo codice con [`solution.py`](solution.py).
 
-## Prova tu
+## Tocca a te
 
-Scrivi il piano completo di un A/B test per un modello che conosci. **È fatto quando** contiene campione, durata, regola di arresto e cosa farai in ciascuno dei tre esiti: meglio, peggio, incerto.
+Scrivi il piano completo di un A/B test per un modello che conosci. **Hai finito quando** il piano contiene campione, durata, regola di stop e cosa farai in ciascuno dei tre casi: meglio, peggio, incerto.
 
-## Controlla di aver capito
+## Mettiti alla prova
 
-**1. Vuoi rilevare un effetto grande la metà. Quanti utenti in più servono?**
+**1. Vuoi rilevare un effetto grande la metà. Quanti utenti ti servono?**
 
 - **A.** Circa 4 volte tanti
 - **B.** Il doppio
@@ -114,16 +114,16 @@ Scrivi il piano completo di un A/B test per un modello che conosci. **È fatto q
 
 </details>
 
-**2. Guardi il p-value ogni giorno e ti fermi appena scende sotto 0,05. Cosa succede?**
+**2. Guardi il p-value ogni giorno e ti fermi appena scende sotto 0,05. Che cosa succede?**
 
-- **A.** Nulla, è corretto
-- **B.** I falsi positivi aumentano molto oltre il 5%
+- **A.** Niente, è corretto
+- **B.** I falsi positivi aumentano ben oltre il 5%
 - **C.** Il test diventa troppo severo
 
 <details>
 <summary>Risposta</summary>
 
-**B.** Ogni sguardo è un'altra occasione per essere ingannati dal caso.
+**B.** Ogni volta che guardi dai al caso un'altra occasione per ingannarti.
 
 </details>
 
@@ -134,4 +134,4 @@ Scrivi il piano completo di un A/B test per un modello che conosci. **È fatto q
 
 ---
 
-[← 22. Lo scarto tra training e produzione](../../05-from-model-to-system/22-training-serving-skew/README.it.md) &nbsp;·&nbsp; [24. Drift: accorgersi che il mondo è cambiato →](../24-drift-monitoring/README.it.md)
+[← 22. Training-serving skew: quando offline e produzione non coincidono](../../05-from-model-to-system/22-training-serving-skew/README.it.md) &nbsp;·&nbsp; [24. Drift: quando i dati cambiano →](../24-drift-monitoring/README.it.md)

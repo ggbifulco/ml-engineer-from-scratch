@@ -1,29 +1,29 @@
-[ML Engineer from scratch](../../../README.it.md) / [Modelli classici](../README.it.md)
+[ML Engineer from scratch](../../../README.it.md) / [Machine learning classico](../README.it.md)
 
-# Clustering e PCA senza etichette
+# Clustering e PCA: lavorare senza etichette
 
-Trovare struttura nei dati, e capire quando te la stai inventando.
+Trovare una struttura nei dati e capire quando te la stai immaginando.
 
 [English](README.md) · Italiano &nbsp;|&nbsp; 65 min &nbsp;|&nbsp; [Codice](lesson.py) &nbsp;|&nbsp; [Apri in Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/02-classic-models/08-clustering-pca/lesson.ipynb) &nbsp;|&nbsp; [Leggila sul sito](https://futureintelligence.space/academy/paths/ml-engineer/clustering-pca)
 
-## Perché ti serve
+## A cosa serve
 
-Spesso le etichette non esistono e la domanda è vaga: "che tipi di clienti abbiamo?". I metodi non supervisionati aiutano a esplorare, ma hanno un difetto pericoloso: danno sempre una risposta, anche quando non c'è nulla da trovare.
+Spesso le etichette non ci sono e la domanda è vaga: "che tipi di clienti abbiamo?". I metodi non supervisionati aiutano a esplorare i dati, ma hanno un difetto pericoloso: una risposta la danno sempre, anche quando non c'è niente da trovare.
 
 ## Come funziona
 
-**K-means** alterna due mosse: assegna ogni punto al centro più vicino, sposta ogni centro nella media dei suoi punti. Converge sempre, ma in un minimo locale: si riparte più volte e si tiene il risultato migliore.
+**K-means** alterna due passaggi: assegna ogni punto al centroide più vicino, poi sposta ogni centroide nella media dei suoi punti. Converge sempre, ma in un minimo locale, quindi conviene lanciarlo più volte e tenere il risultato migliore.
 
-**PCA** trova le direzioni di massima varianza. È la SVD dei dati centrati, e serve a comprimere, togliere rumore e visualizzare.
+La **PCA** trova le direzioni in cui i dati variano di più. In pratica è la SVD dei dati centrati, e serve per comprimere, togliere rumore e visualizzare.
 
-Per decidere se i gruppi sono reali:
-- **Silhouette**: ogni punto è più vicino al proprio gruppo che al successivo?
-- **Stabilità**: ripetendo su metà dei dati, escono gli stessi gruppi?
-- **Utilità**: qualcuno farebbe qualcosa di diverso per ciascun gruppo?
+Per capire se i cluster sono reali puoi controllare tre cose:
+- **Silhouette**: ogni punto è più vicino al proprio cluster che a quello accanto?
+- **Stabilità**: se ripeti su metà dei dati, escono gli stessi cluster?
+- **Utilità**: qualcuno si comporterebbe in modo diverso con ciascun gruppo?
 
-## Costruiscilo
+## Scriviamo il codice
 
-K-means con inizializzazione furba, silhouette e un test di stabilità, su dati con gruppi veri e su puro rumore.
+Scriviamo k-means con un'inizializzazione intelligente, la silhouette e un test di stabilità, e li proviamo sia su dati con gruppi veri sia su puro rumore.
 
 ```python
 import numpy as np
@@ -78,7 +78,7 @@ S = np.linalg.svd(Z, compute_uv=False)
 print("variance explained by 2 components:", (S[:2] ** 2).sum().round(1) / (S ** 2).sum().round(1))
 ```
 
-Eseguilo: `python learn.py run 8`. Sulla CPU di un portatile stampa (i tempi cambiano):
+Per eseguirlo: `python learn.py run 8`. Su un portatile, senza GPU, l'output è questo (i tempi possono cambiare):
 
 ```text
 real groups k=2  silhouette 0.62  stability 1.00
@@ -92,50 +92,50 @@ variance explained by 2 components: 0.9629787706387882
 
 ## In produzione
 
-Per testi e immagini: embedding, poi riduzione, poi clustering. HDBSCAN è spesso preferibile a k-means perché ammette forme irregolari e lascia fuori i punti isolati invece di forzarli in un gruppo. Dai ai gruppi nomi comprensibili leggendo dieci esempi per ciascuno. Se i gruppi alimentano un processo, fissa i centri: ricalcolarli ogni notte cambia le etichette a tutti.
+Con testi e immagini si parte dagli embedding, si riducono le dimensioni e poi si fa il clustering. HDBSCAN è spesso preferibile a k-means, perché accetta forme irregolari e lascia fuori i punti isolati invece di infilarli per forza in un gruppo. Dai a ogni cluster un nome comprensibile, dopo aver letto una decina di esempi. Se i cluster alimentano un processo, blocca i centroidi: ricalcolandoli ogni notte cambieresti le etichette a tutti.
 
-## Dove si rompe
+## Errori tipici
 
-- **Interpretare le distanze in un grafico t-SNE o UMAP.** Dimensioni e distanze tra i gruppi sono in gran parte artefatti.
-- **Alte dimensioni.** Le distanze tendono a somigliarsi tutte: riduci prima di raggruppare.
-- **Gomito cercato a occhio.** Il grafico dell'inerzia scende sempre. Decidi con stabilità e utilità.
+- **Interpretare le distanze in un grafico t-SNE o UMAP.** La dimensione dei gruppi e la distanza tra loro sono in gran parte artefatti del metodo.
+- **Troppe dimensioni.** Le distanze tendono a diventare tutte simili: riduci le dimensioni prima di raggruppare.
+- **Scegliere K a occhio con il metodo del gomito.** L'inerzia scende sempre. Decidi in base a stabilità e utilità.
 
-## Esercizio: Partenze migliori, varianza onesta
+## Esercizio: K-means++ e una PCA senza leakage
 
-K-means dipende da dove comincia. Implementa l'inizializzazione k-means++, poi una PCA che impari media e direzioni solo dal training e applichi le stesse ai dati nuovi.
+Il risultato di k-means dipende da dove si comincia. Implementa l'inizializzazione k-means++, poi scrivi una PCA che calcoli media e direzioni solo sul training set e applichi le stesse ai dati nuovi.
 
-Completa [`exercise.py`](exercise.py), poi esegui dalla cartella principale del repository:
+Completa [`exercise.py`](exercise.py), poi lancia questo comando dalla cartella principale della repo:
 
 ```bash
 python learn.py check 8
 ```
 
-Sei bloccato? Leggi [`test_exercise.py`](test_exercise.py): mostra cosa deve fare ogni funzione. Quando hai finito, confronta con [`solution.py`](solution.py).
+Se ti blocchi, leggi [`test_exercise.py`](test_exercise.py): dai test si capisce che cosa deve fare ogni funzione. Quando hai finito, confronta il tuo codice con [`solution.py`](solution.py).
 
-## Prova tu
+## Tocca a te
 
-Raggruppa 1.000 recensioni o ticket reali per argomento. **È fatto quando** una persona esterna, leggendo cinque esempi per gruppo, assegna lo stesso nome che avevi dato tu in almeno tre quarti dei casi.
+Raggruppa per argomento 1.000 recensioni o ticket reali. **Hai finito quando** una persona esterna, leggendo cinque esempi per cluster, gli dà lo stesso nome che avevi scelto tu in almeno tre quarti dei casi.
 
-## Controlla di aver capito
+## Mettiti alla prova
 
-**1. K-means su dati completamente casuali restituisce…**
+**1. Se lanci k-means su dati completamente casuali ottieni…**
 
 - **A.** un errore
-- **B.** comunque K gruppi
-- **C.** un solo gruppo
+- **B.** comunque K cluster
+- **C.** un solo cluster
 
 <details>
 <summary>Risposta</summary>
 
-**B.** L'algoritmo divide sempre. Sta a te verificare che i gruppi siano stabili e utili.
+**B.** L'algoritmo divide sempre. Sta a te verificare che i cluster siano stabili e utili.
 
 </details>
 
-**2. Perché standardizzare prima della PCA?**
+**2. Perché bisogna standardizzare i dati prima della PCA?**
 
-- **A.** Per velocità
+- **A.** Per andare più veloci
 - **B.** Perché la PCA richiede dati positivi
-- **C.** Perché una feature in unità grandi dominerebbe la varianza
+- **C.** Perché una feature con numeri grandi dominerebbe la varianza
 
 <details>
 <summary>Risposta</summary>
@@ -151,4 +151,4 @@ Raggruppa 1.000 recensioni o ticket reali per argomento. **È fatto quando** una
 
 ---
 
-[← 7. Alberi e gradient boosting](../07-gradient-boosting/README.it.md) &nbsp;·&nbsp; [9. Dividere i dati e fermare il leakage →](../../03-not-being-fooled/09-data-splits-leakage/README.it.md)
+[← 7. Alberi decisionali e gradient boosting](../07-gradient-boosting/README.it.md) &nbsp;·&nbsp; [9. Dividere i dati ed evitare il leakage →](../../03-not-being-fooled/09-data-splits-leakage/README.it.md)

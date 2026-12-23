@@ -1,26 +1,26 @@
-[ML Engineer from scratch](../../../README.it.md) / [Dal modello al sistema](../README.it.md)
+[ML Engineer from scratch](../../../README.it.md) / [Dal modello alla produzione](../README.it.md)
 
-# Mettere un modello dietro un'API
+# Esporre un modello con un'API
 
-Contratti, test, container e rilasci che si possono annullare.
+Schemi, test, container e deploy da cui si può sempre tornare indietro.
 
 [English](README.md) · Italiano &nbsp;|&nbsp; 70 min &nbsp;|&nbsp; [Codice](lesson.py) &nbsp;|&nbsp; [Apri in Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/05-from-model-to-system/21-model-serving/lesson.ipynb) &nbsp;|&nbsp; [Leggila sul sito](https://futureintelligence.space/academy/paths/ml-engineer/model-serving)
 
-## Perché ti serve
+## A cosa serve
 
-Un modello crea valore quando qualcosa lo usa. Il passaggio da file a servizio aggiunge problemi nuovi: ingressi malformati, picchi di traffico, versioni che convivono, un rilascio andato male alle 18 di venerdì.
+Un modello crea valore solo quando qualcuno lo usa. Passando da un file a un servizio arrivano problemi nuovi: input malformati, picchi di traffico, più versioni attive insieme, un deploy andato male alle 18 di venerdì.
 
 ## Come funziona
 
-Prima scelta, **quando** calcolare: in batch se la risposta può aspettare, in tempo reale se dipende da ciò che l'utente sta facendo ora.
+La prima scelta è **quando** calcolare le predizioni: in batch se la risposta può aspettare, in tempo reale se dipende da quello che l'utente sta facendo in quel momento.
 
-Per un'API servono cinque cose: uno **schema** che rifiuta ingressi impossibili, il modello caricato **una volta** all'avvio, controlli di **salute** separati, la **versione** in ogni risposta, un registro delle previsioni.
+Un'API ha bisogno di cinque cose: uno **schema** che rifiuta gli input impossibili, il modello caricato **una sola volta** all'avvio, **health check** separati, la **versione** in ogni risposta e un log delle predizioni.
 
-Il rilascio procede per gradi: **ombra** (il nuovo modello riceve una copia del traffico, le sue risposte non si usano), **canary** (una piccola quota reale), poi tutti. A ogni passo il ritorno indietro deve essere un comando.
+Il rilascio si fa per gradi: prima in **shadow** (il nuovo modello riceve una copia del traffico, ma le sue risposte non vengono usate), poi in **canary** (una piccola quota di traffico reale), infine per tutti. A ogni passo il rollback deve richiedere un solo comando.
 
-## Costruiscilo
+## Scriviamo il codice
 
-Un servizio con validazione, controlli di salute, modello ombra e test, senza avviare alcun server.
+Scriviamo un servizio con validazione, health check, modello in shadow e test, senza dover avviare nessun server.
 
 ```python
 from contextlib import asynccontextmanager
@@ -84,7 +84,7 @@ print(f"shadow compared on {len(gap)} requests, mean gap {np.abs(gap[:, 0] - gap
       f"decisions that would flip {((gap > .5)[:, 0] != (gap > .5)[:, 1]).mean():.0%}")
 ```
 
-Eseguilo: `python learn.py run 21`. Sulla CPU di un portatile stampa (i tempi cambiano):
+Per eseguirlo: `python learn.py run 21`. Su un portatile, senza GPU, l'output è questo (i tempi possono cambiare):
 
 ```text
 {'version': 'v1'}
@@ -96,55 +96,55 @@ shadow compared on 101 requests, mean gap 0.023, decisions that would flip 3%
 
 ## In produzione
 
-Nel container usa un'immagine di base piccola, un utente non root e dipendenze fissate. Decidi se il modello sta dentro l'immagine (semplice, versione unica) o viene scaricato all'avvio (immagini leggere, avvio lento). Imposta un timeout e una risposta di riserva per quando il modello non risponde: una regola semplice è meglio di una pagina di errore.
+Per il container usa un'immagine di base piccola, un utente non root e dipendenze con versioni bloccate. Decidi se mettere il modello dentro l'immagine (più semplice, con una sola versione da gestire) o scaricarlo all'avvio (immagini leggere, partenza più lenta). Imposta un timeout e una risposta di fallback per quando il modello non risponde: una regola semplice è meglio di una pagina di errore.
 
-## Dove si rompe
+## Errori tipici
 
-- **Funzioni `async` con calcolo pesante.** Bloccano tutte le altre richieste. Per lavoro di CPU usa funzioni normali, come qui.
-- **Versioni di libreria diverse** tra addestramento e servizio. Il modello si carica con un avviso e risponde in modo diverso.
-- **Nessun registro delle previsioni.** Quando arriveranno le etichette vere non avrai nulla con cui confrontarle.
+- **Funzioni `async` con calcoli pesanti.** Bloccano tutte le altre richieste. Per il lavoro di CPU usa funzioni normali, come qui.
+- **Versioni diverse delle librerie** tra training e serving. Il modello si carica con un warning e dà risposte diverse.
+- **Nessun log delle predizioni.** Quando arriveranno le etichette vere, non avrai niente con cui confrontarle.
 
 ## Esercizio: Cambiare modello senza perdere richieste
 
-Pubblicare una nuova versione dovrebbe essere noioso. Scrivi il contenitore del modello attivo: valida un candidato prima di esporlo, lo sostituisce in un solo passo mentre altri thread fanno previsioni, può tornare indietro, e lascia che un modello **ombra** veda il traffico reale senza effetti sugli utenti.
+Pubblicare una nuova versione dovrebbe essere un'operazione noiosa. Scrivi la classe che gestisce il modello attivo: controlla il nuovo modello prima di esporlo, fa lo scambio in un colpo solo mentre altri thread chiedono predizioni e permette il rollback. Deve anche supportare un modello in **shadow**, che vede il traffico reale senza effetti sugli utenti.
 
-Completa [`exercise.py`](exercise.py), poi esegui dalla cartella principale del repository:
+Completa [`exercise.py`](exercise.py), poi lancia questo comando dalla cartella principale della repo:
 
 ```bash
 python learn.py check 21
 ```
 
-Sei bloccato? Leggi [`test_exercise.py`](test_exercise.py): mostra cosa deve fare ogni funzione. Quando hai finito, confronta con [`solution.py`](solution.py).
+Se ti blocchi, leggi [`test_exercise.py`](test_exercise.py): dai test si capisce che cosa deve fare ogni funzione. Quando hai finito, confronta il tuo codice con [`solution.py`](solution.py).
 
-## Prova tu
+## Tocca a te
 
-Pubblica un modello in un container su un servizio cloud gratuito. **È fatto quando** passi da v1 a v2 e ritorno senza una richiesta fallita, mentre uno script continua a interrogare l'API.
+Pubblica un modello in un container su un servizio cloud gratuito. **Hai finito quando** passi da v1 a v2 e torni indietro senza perdere neanche una richiesta, mentre uno script continua a chiamare l'API.
 
-## Controlla di aver capito
+## Mettiti alla prova
 
-**1. Le previsioni servono una volta al giorno per tutti i clienti. Cosa costruisci?**
+**1. Le predizioni servono una volta al giorno per tutti i clienti. Che cosa costruisci?**
 
 - **A.** Un'API in tempo reale
-- **B.** Un processo batch che scrive una tabella
+- **B.** Un processo batch che scrive in una tabella
 - **C.** Un sistema in streaming
 
 <details>
 <summary>Risposta</summary>
 
-**B.** Il batch è più semplice, economico e facile da rifare. Il tempo reale va giustificato.
+**B.** Il batch è più semplice, costa meno ed è facile da rilanciare. Il tempo reale va giustificato.
 
 </details>
 
-**2. Differenza tra liveness e readiness?**
+**2. Che differenza c'è tra liveness e readiness?**
 
 - **A.** Nessuna
-- **B.** Readiness misura la latenza
+- **B.** La readiness misura la latenza
 - **C.** Liveness: il processo è vivo. Readiness: il modello è caricato e può ricevere traffico
 
 <details>
 <summary>Risposta</summary>
 
-**C.** Confonderle manda richieste a un servizio che sta ancora caricando i pesi.
+**C.** Se le confondi, mandi richieste a un servizio che sta ancora caricando i pesi.
 
 </details>
 
@@ -155,4 +155,4 @@ Pubblica un modello in un container su un servizio cloud gratuito. **È fatto qu
 
 ---
 
-[← 20. Esperimenti che si possono difendere](../20-experiment-tracking/README.it.md) &nbsp;·&nbsp; [22. Lo scarto tra training e produzione →](../22-training-serving-skew/README.it.md)
+[← 20. Experiment tracking e confronti affidabili](../20-experiment-tracking/README.it.md) &nbsp;·&nbsp; [22. Training-serving skew: quando offline e produzione non coincidono →](../22-training-serving-skew/README.it.md)

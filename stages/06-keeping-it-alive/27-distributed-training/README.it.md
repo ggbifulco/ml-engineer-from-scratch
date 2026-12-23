@@ -1,28 +1,28 @@
-[ML Engineer from scratch](../../../README.it.md) / [Tenerlo vivo](../README.it.md)
+[ML Engineer from scratch](../../../README.it.md) / [Monitorare e migliorare](../README.it.md)
 
-# Addestrare su più GPU
+# Training su più GPU
 
-Parallelismo sui dati, accumulo dei gradienti e quando conviene davvero.
+Data parallelism, gradient accumulation e quando ne vale davvero la pena.
 
 [English](README.md) · Italiano &nbsp;|&nbsp; 70 min &nbsp;|&nbsp; [Codice](lesson.py) &nbsp;|&nbsp; [Apri in Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/06-keeping-it-alive/27-distributed-training/lesson.ipynb) &nbsp;|&nbsp; [Leggila sul sito](https://futureintelligence.space/academy/paths/ml-engineer/distributed-training)
 
-## Perché ti serve
+## A cosa serve
 
-Prima o poi un addestramento dura troppo o non entra in memoria. Aggiungere GPU sembra la risposta ovvia, ma porta costi di comunicazione, guasti e complessità. Capire cosa si divide, e cosa si copia, evita di pagare quattro schede per andare veloci come una e mezza.
+Prima o poi un training dura troppo o non entra in memoria. Aggiungere GPU sembra la risposta ovvia, ma porta con sé costi di comunicazione, guasti e complessità. Se capisci che cosa viene diviso e che cosa viene copiato, eviti di pagare quattro schede per andare veloce come con una e mezza.
 
 ## Come funziona
 
-Ci sono due problemi diversi.
+I problemi possibili sono due, e sono diversi.
 
-**Troppo lento → parallelismo sui dati (DDP).** Ogni GPU ha una copia del modello e una fetta del batch. Dopo il backward le GPU fanno la media dei gradienti (*all-reduce*) e aggiornano allo stesso modo: le copie restano identiche. È matematicamente equivalente a un batch unico più grande.
+**Troppo lento → data parallelism (DDP).** Ogni GPU ha una copia del modello e una parte del batch. Dopo il backward le GPU fanno la media dei gradienti (*all-reduce*) e aggiornano i pesi allo stesso modo, quindi le copie restano identiche. Matematicamente equivale a usare un unico batch più grande.
 
-**Troppo grande → dividere lo stato.** FSDP e ZeRO distribuiscono pesi, gradienti e stato dell'ottimizzatore, e ricompongono ogni layer solo quando serve. Tecniche più spinte dividono singole matrici o gruppi di layer.
+**Troppo grande → dividere lo stato.** FSDP e ZeRO distribuiscono pesi, gradienti e stato dell'optimizer, e ricompongono ogni layer solo quando serve. Tecniche più spinte dividono le singole matrici o gruppi di layer.
 
-Prima di entrambe, su una sola GPU: precisione mista, accumulo dei gradienti, checkpointing delle attivazioni (ricalcolarle invece di conservarle).
+Prima ancora, su una sola GPU puoi provare mixed precision, gradient accumulation e activation checkpointing (ricalcolare le attivazioni invece di tenerle in memoria).
 
-## Costruiscilo
+## Scriviamo il codice
 
-Verifichiamo l'equivalenza sulla CPU: un batch intero, quattro "GPU" simulate e l'accumulo producono lo stesso gradiente. Poi una stima di memoria.
+Verifichiamo l'equivalenza su CPU: un batch intero, quattro "GPU" simulate e la gradient accumulation producono lo stesso gradiente. Poi stimiamo la memoria necessaria.
 
 ```python
 import copy, torch
@@ -58,7 +58,7 @@ def with_slow_loader(n, compute=1.0, load=0.4): return max(compute, load) / max(
 print("speed-up on 8 GPUs: ideal 8, with communication %.1f, with a slow data loader %.1f" % (speedup(8), with_slow_loader(8)))
 ```
 
-Eseguilo: `python learn.py run 27`. Sulla CPU di un portatile stampa (i tempi cambiano):
+Per eseguirlo: `python learn.py run 27`. Su un portatile, senza GPU, l'output è questo (i tempi possono cambiare):
 
 ```text
 4 workers == full batch   : True
@@ -71,55 +71,55 @@ speed-up on 8 GPUs: ideal 8, with communication 7.4, with a slow data loader 2.5
 
 ## In produzione
 
-In PyTorch il percorso normale è `torchrun` con `DistributedDataParallel`, un campionatore distribuito e una directory condivisa per i checkpoint; librerie come Accelerate o Lightning nascondono gran parte dei dettagli. Con batch più grandi il learning rate va rivisto e serve un riscaldamento. Le macchine si guastano: salva spesso e prova la ripresa. Per adattare un LLM, prima di affittare otto GPU chiediti se QLoRA su una sola non basti.
+In PyTorch di solito si usano `torchrun` con `DistributedDataParallel`, un distributed sampler e una cartella condivisa per i checkpoint; librerie come Accelerate e Lightning nascondono gran parte dei dettagli. Con batch più grandi il learning rate va rivisto e serve un warm-up. Le macchine si guastano: salva spesso e prova davvero a riprendere il training. E prima di noleggiare otto GPU per il fine-tuning di un LLM, chiediti se non basti QLoRA su una sola.
 
-## Dove si rompe
+## Errori tipici
 
-- **Stessi dati su ogni GPU.** Senza campionatore distribuito paghi quattro volte per lo stesso lavoro.
+- **Gli stessi dati su ogni GPU.** Senza un distributed sampler paghi quattro volte per lo stesso lavoro.
 - **Metriche calcolate su una sola GPU.** Vanno aggregate tra tutti i processi.
-- **Il collo di bottiglia è il disco.** Se la GPU aspetta immagini da decodificare, altre GPU aspetteranno insieme a lei.
+- **Il collo di bottiglia è il disco.** Se la GPU aspetta che le immagini vengano decodificate, aggiungendone altre avrai solo più GPU in attesa.
 
-## Esercizio: Batch grandi su poca memoria
+## Esercizio: Batch grandi con poca memoria
 
-L'accumulo dei gradienti e il parallelismo sui dati sono la stessa idea: dividi un batch, poi combina i gradienti. Condividono anche lo stesso errore, una media semplice di parti di dimensione diversa. Implementali in modo che il risultato sia identico a un unico grande batch.
+La gradient accumulation e il data parallelism si basano sulla stessa idea: dividere un batch e poi combinare i gradienti. Hanno in comune anche l'errore tipico, cioè fare la media semplice di parti con dimensioni diverse. Implementali in modo che il risultato sia identico a quello di un unico batch grande.
 
-Completa [`exercise.py`](exercise.py), poi esegui dalla cartella principale del repository:
+Completa [`exercise.py`](exercise.py), poi lancia questo comando dalla cartella principale della repo:
 
 ```bash
 python learn.py check 27
 ```
 
-Sei bloccato? Leggi [`test_exercise.py`](test_exercise.py): mostra cosa deve fare ogni funzione. Quando hai finito, confronta con [`solution.py`](solution.py).
+Se ti blocchi, leggi [`test_exercise.py`](test_exercise.py): dai test si capisce che cosa deve fare ogni funzione. Quando hai finito, confronta il tuo codice con [`solution.py`](solution.py).
 
-## Prova tu
+## Tocca a te
 
-Prendi un addestramento reale su una GPU e profila dove va il tempo. **È fatto quando** lo hai reso almeno 1,5 volte più veloce **senza** aggiungere hardware e puoi stimare quanto guadagneresti con due GPU.
+Prendi un training reale su una GPU e fai il profiling per capire dove va il tempo. **Hai finito quando** l'hai reso almeno 1,5 volte più veloce **senza** aggiungere hardware e sai stimare quanto guadagneresti con due GPU.
 
-## Controlla di aver capito
+## Mettiti alla prova
 
-**1. Il modello non entra nella memoria di una GPU. DDP aiuta?**
+**1. Il modello non entra nella memoria di una GPU. DDP è utile?**
 
 - **A.** Sì, divide il modello
 - **B.** Sì, comprime i pesi
-- **C.** No: ogni GPU tiene una copia intera
+- **C.** No: ogni GPU tiene una copia intera del modello
 
 <details>
 <summary>Risposta</summary>
 
-**C.** Per dividere pesi e stato dell'ottimizzatore serve FSDP o simili.
+**C.** Per dividere i pesi e lo stato dell'optimizer serve FSDP o qualcosa di simile.
 
 </details>
 
-**2. Simulare un batch 4 volte più grande su una sola GPU si fa con…**
+**2. Come si simula un batch 4 volte più grande su una sola GPU?**
 
-- **A.** l'accumulo dei gradienti
-- **B.** quattro epoche
-- **C.** un learning rate più basso
+- **A.** Con la gradient accumulation
+- **B.** Facendo quattro epoche
+- **C.** Abbassando il learning rate
 
 <details>
 <summary>Risposta</summary>
 
-**A.** Sommi i gradienti di quattro piccoli batch prima di aggiornare.
+**A.** Si accumulano i gradienti di quattro batch piccoli prima di aggiornare i pesi.
 
 </details>
 

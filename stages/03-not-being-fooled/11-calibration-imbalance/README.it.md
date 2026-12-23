@@ -1,27 +1,27 @@
-[ML Engineer from scratch](../../../README.it.md) / [Non farsi ingannare](../README.it.md)
+[ML Engineer from scratch](../../../README.it.md) / [Valutare bene un modello](../README.it.md)
 
-# Classi rare e probabilità oneste
+# Classi sbilanciate e calibrazione
 
-Pesi, campionamento e calibrazione: quando 0,8 vuol dire davvero 80%.
+Pesi, resampling e calibrazione: quando 0,8 vuol dire davvero 80%.
 
 [English](README.md) · Italiano &nbsp;|&nbsp; 60 min &nbsp;|&nbsp; [Codice](lesson.py) &nbsp;|&nbsp; [Apri in Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/03-not-being-fooled/11-calibration-imbalance/lesson.ipynb) &nbsp;|&nbsp; [Leggila sul sito](https://futureintelligence.space/academy/paths/ml-engineer/calibration-imbalance)
 
-## Perché ti serve
+## A cosa serve
 
-Se una banca moltiplica la probabilità di insolvenza per l'importo del prestito, un modello che ordina bene ma dice 30% al posto di 10% triplica le riserve. L'ordinamento basta per decidere chi chiamare per primo. Per calcolare un valore atteso servono probabilità che dicano la verità.
+Una banca moltiplica la probabilità di insolvenza per l'importo del prestito. Se il modello ordina bene i clienti ma dice 30% invece di 10%, le riserve triplicano. L'ordine basta per decidere chi chiamare per primo; per calcolare un valore atteso servono probabilità corrette.
 
 ## Come funziona
 
-Un modello è **calibrato** se, tra tutti i casi a cui assegna 0,8, circa l'80% è davvero positivo. Si controlla con un *diagramma di affidabilità*: previsioni divise in fasce, media prevista contro frequenza osservata. L'**ECE** riassume lo scarto medio, il **Brier score** misura insieme calibrazione e capacità di distinguere.
+Un modello è **calibrato** se, tra tutti i casi a cui assegna 0,8, circa l'80% è davvero positivo. Per controllarlo si usa il *reliability diagram*: dividi le predizioni in fasce e per ognuna confronti la media predetta con la frequenza osservata. L'**ECE** riassume lo scarto medio, il **Brier score** misura insieme la calibrazione e la capacità di distinguere le classi.
 
-Con classi rare la mossa più pulita è: addestra sui dati così come sono, sposta la soglia. Pesi e ricampionamento possono aiutare modelli che ignorano la classe minoritaria, ma deformano le probabilità, che vanno poi corrette:
+Con le classi rare la soluzione più pulita è fare il training sui dati così come sono e spostare la soglia. Pesi e resampling possono aiutare un modello che ignora la classe minoritaria, ma deformano le probabilità, che poi vanno corrette:
 
-- **Platt / temperature scaling**: una sigmoide con uno o due parametri. Pochi dati, molto stabile.
-- **Isotonica**: una funzione a gradini. Più flessibile, richiede migliaia di esempi.
+- **Platt / temperature scaling**: una sigmoide con uno o due parametri. Servono pochi dati ed è molto stabile.
+- **Isotonic regression**: una funzione a gradini. È più flessibile, ma richiede migliaia di esempi.
 
-## Costruiscilo
+## Scriviamo il codice
 
-Bilanciamo artificialmente un problema al 5%, osserviamo le probabilità gonfiarsi, poi le ripariamo.
+Bilanciamo artificialmente un problema con il 5% di positivi, vediamo le probabilità gonfiarsi e poi le correggiamo.
 
 ```python
 import numpy as np
@@ -56,9 +56,9 @@ for name, p in preds.items():
           f"ECE {ece(yte, p):.3f}  Brier {((p - yte) ** 2).mean():.3f}")
 ```
 
-L'AUC è la stessa nei tre casi: il sovracampionamento non ha aggiunto nulla e ha rotto le probabilità.
+L'AUC è la stessa in tutti e tre i casi: l'oversampling non ha aggiunto niente e ha rovinato le probabilità.
 
-Eseguilo: `python learn.py run 11`. Sulla CPU di un portatile stampa (i tempi cambiano):
+Per eseguirlo: `python learn.py run 11`. Su un portatile, senza GPU, l'output è questo (i tempi possono cambiare):
 
 ```text
 true rate 6.1%
@@ -69,33 +69,33 @@ oversampled + Platt  mean prediction  6.2%  AUC 0.880  ECE 0.002  Brier 0.045
 
 ## In produzione
 
-Calibra su dati mai usati per addestrare, e ricalibra più spesso di quanto riaddestri: costa poco e assorbe i cambi di prevalenza. Controlla la calibrazione **per sottogruppo**: un modello può essere corretto in media e sbagliare in direzioni opposte per due popolazioni. Se i positivi sono pochissimi, considera il rilevamento di anomalie o una raccolta mirata di esempi.
+Calibra su dati mai usati nel training, e fallo più spesso del training: costa poco e compensa le variazioni nella percentuale di positivi. Controlla la calibrazione anche **per sottogruppo**, perché un modello può essere corretto in media e sbagliare in direzioni opposte su due popolazioni. Se i positivi sono pochissimi, valuta l'anomaly detection o una raccolta mirata di esempi.
 
-## Dove si rompe
+## Errori tipici
 
-- **Sovracampionare prima di dividere.** Copie dello stesso esempio finiscono in training e in test.
+- **Fare oversampling prima dello split.** Le copie dello stesso esempio finiscono sia nel training sia nel test set.
 - **ECE su pochi dati.** Con dieci casi per fascia è quasi tutto rumore.
-- **SMOTE ovunque.** Interpolare tra clienti reali può creare clienti impossibili. Verifica che batta la semplice soglia.
+- **SMOTE ovunque.** Interpolando tra clienti reali puoi creare clienti impossibili. Verifica che faccia meglio del semplice cambio di soglia.
 
-## Esercizio: Due riparazioni senza riaddestrare
+## Esercizio: Correggere le probabilità senza rifare il training
 
-Un modello troppo sicuro si corregge con un solo numero. Un modello addestrato su dati ribilanciati si corregge con una formula. Nessuna delle due cambia l'ordinamento: l'AUC resta uguale, le decisioni migliorano.
+Per correggere un modello troppo sicuro di sé basta un numero. Per un modello addestrato su dati ribilanciati basta una formula. In nessuno dei due casi cambia l'ordine dei risultati: l'AUC resta la stessa, ma le decisioni migliorano.
 
-Completa [`exercise.py`](exercise.py), poi esegui dalla cartella principale del repository:
+Completa [`exercise.py`](exercise.py), poi lancia questo comando dalla cartella principale della repo:
 
 ```bash
 python learn.py check 11
 ```
 
-Sei bloccato? Leggi [`test_exercise.py`](test_exercise.py): mostra cosa deve fare ogni funzione. Quando hai finito, confronta con [`solution.py`](solution.py).
+Se ti blocchi, leggi [`test_exercise.py`](test_exercise.py): dai test si capisce che cosa deve fare ogni funzione. Quando hai finito, confronta il tuo codice con [`solution.py`](solution.py).
 
-## Prova tu
+## Tocca a te
 
-Prendi un classificatore già addestrato e disegna il diagramma di affidabilità. **È fatto quando** hai ridotto l'ECE almeno della metà senza cambiare l'AUC e hai verificato due sottogruppi.
+Prendi un classificatore già addestrato e disegna il reliability diagram. **Hai finito quando** hai ridotto l'ECE almeno della metà senza cambiare l'AUC e hai controllato due sottogruppi.
 
-## Controlla di aver capito
+## Mettiti alla prova
 
-**1. Dopo aver sovracampionato i positivi, le probabilità del modello…**
+**1. Dopo un oversampling dei positivi, le probabilità del modello…**
 
 - **A.** restano corrette
 - **B.** risultano troppo alte
@@ -104,11 +104,11 @@ Prendi un classificatore già addestrato e disegna il diagramma di affidabilità
 <details>
 <summary>Risposta</summary>
 
-**B.** Il modello ha visto un mondo con più positivi del reale.
+**B.** Il modello ha visto un mondo con più positivi di quello reale.
 
 </details>
 
-**2. La calibrazione con Platt scaling cambia l'ordinamento dei casi?**
+**2. La calibrazione con Platt scaling cambia l'ordine dei casi?**
 
 - **A.** No: è una trasformazione monotona
 - **B.** Sì, sempre
@@ -117,7 +117,7 @@ Prendi un classificatore già addestrato e disegna il diagramma di affidabilità
 <details>
 <summary>Risposta</summary>
 
-**A.** Cambia i valori ma non chi sta davanti a chi: l'AUC resta identica.
+**A.** Cambiano i valori, ma non chi sta davanti a chi: l'AUC resta identica.
 
 </details>
 
@@ -128,4 +128,4 @@ Prendi un classificatore già addestrato e disegna il diagramma di affidabilità
 
 ---
 
-[← 10. Metriche che rispondono alla domanda giusta](../10-classification-metrics/README.it.md) &nbsp;·&nbsp; [12. Costruire feature che valgono →](../12-feature-engineering/README.it.md)
+[← 10. Scegliere la metrica giusta](../10-classification-metrics/README.it.md) &nbsp;·&nbsp; [12. Feature engineering: costruire feature utili →](../12-feature-engineering/README.it.md)

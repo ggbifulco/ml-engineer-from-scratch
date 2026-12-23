@@ -1,28 +1,28 @@
-[ML Engineer from scratch](../../../README.it.md) / [Modelli classici](../README.it.md)
+[ML Engineer from scratch](../../../README.it.md) / [Machine learning classico](../README.it.md)
 
-# Alberi e gradient boosting
+# Alberi decisionali e gradient boosting
 
-Un albero corregge l'altro: il metodo da battere sui dati tabellari.
+Ogni albero corregge gli errori dei precedenti: è il metodo da battere sui dati tabellari.
 
 [English](README.md) · Italiano &nbsp;|&nbsp; 85 min &nbsp;|&nbsp; [Codice](lesson.py) &nbsp;|&nbsp; [Apri in Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/02-classic-models/07-gradient-boosting/lesson.ipynb) &nbsp;|&nbsp; [Leggila sul sito](https://futureintelligence.space/academy/paths/ml-engineer/gradient-boosting)
 
-## Perché ti serve
+## A cosa serve
 
-La maggior parte dei dati aziendali sta in tabelle, con colonne miste, buchi e scale diverse. Qui il gradient boosting resta la prima scelta seria: non chiede di normalizzare, tollera i valori mancanti e trova da solo soglie e interazioni.
+La maggior parte dei dati aziendali sta in tabelle, con colonne di tipo diverso, valori mancanti e scale che non c'entrano niente l'una con l'altra. Qui il gradient boosting resta la prima scelta: non richiede di normalizzare, gestisce i valori mancanti e trova da solo soglie e interazioni.
 
 ## Come funziona
 
-Un **albero di decisione** divide i dati con domande a due vie ("reddito sotto 20.000?") scegliendo ogni volta quella che rende i due gruppi più omogenei. Da solo è instabile: con dati poco diversi esce un albero diverso.
+Un **albero decisionale** divide i dati con domande a due risposte ("reddito sotto 20.000?") e sceglie ogni volta quella che rende i due gruppi più omogenei. Da solo è instabile: basta cambiare di poco i dati per ottenere un albero diverso.
 
-Due modi per rimediare:
-- **Random forest**: tanti alberi profondi su campioni casuali, poi la media.
-- **Gradient boosting**: alberi piccoli in fila. Ognuno impara i **residui** lasciati dai precedenti, più precisamente il gradiente della loss, e contribuisce con un peso ridotto, il learning rate.
+Ci sono due modi per rimediare:
+- **Random forest**: tanti alberi profondi, ognuno su un campione casuale, e poi la media.
+- **Gradient boosting**: tanti alberi piccoli, uno dopo l'altro. Ognuno impara i **residui** lasciati dai precedenti (per la precisione, il gradiente della loss) e contribuisce con un peso ridotto, il learning rate.
 
-Il boosting quindi è discesa del gradiente, dove ogni passo è un albero invece di un aggiornamento di pesi.
+Il boosting, in altre parole, è una gradient descent in cui ogni passo è un albero invece di un aggiornamento dei pesi.
 
-## Costruiscilo
+## Scriviamo il codice
 
-Albero e boosting scritti da zero, con early stopping su un insieme di validazione.
+Scriviamo da zero sia l'albero sia il boosting, con early stopping sul validation set.
 
 ```python
 import numpy as np
@@ -81,7 +81,7 @@ print("single tree ", rmse(Tree(depth=6).fit(X[tr], y[tr]).predict(X[te])).round
 print(f"boosting     {rmse(model(X[te])):.3f} with {n} trees   (noise floor 0.300)")
 ```
 
-Eseguilo: `python learn.py run 7`. Sulla CPU di un portatile stampa (i tempi cambiano):
+Per eseguirlo: `python learn.py run 7`. Su un portatile, senza GPU, l'output è questo (i tempi possono cambiare):
 
 ```text
 linear       1.214
@@ -91,36 +91,36 @@ boosting     0.349 with 143 trees   (noise floor 0.300)
 
 ## In produzione
 
-Usa LightGBM, XGBoost o CatBoost: sono la stessa idea con istogrammi, regolarizzazione e gestione delle categorie. Pochi parametri contano davvero: learning rate, foglie, minimo di esempi per foglia, campionamento di righe e colonne. Fissa il learning rate a 0,05, usa l'early stopping e cerca gli altri. Per spiegare le previsioni ci sono i valori SHAP: dicono cosa ha usato il modello, non cosa causa il fenomeno.
+Usa LightGBM, XGBoost o CatBoost: l'idea è la stessa, con in più istogrammi, regolarizzazione e gestione delle variabili categoriche. I parametri che contano davvero sono pochi: learning rate, numero di foglie, minimo di esempi per foglia, campionamento di righe e colonne. Fissa il learning rate a 0,05, usa l'early stopping e cerca gli altri. Per spiegare le predizioni ci sono i valori SHAP, che però dicono che cosa ha usato il modello, non che cosa causa il fenomeno.
 
-## Dove si rompe
+## Errori tipici
 
-- **Non estrapola.** Un albero restituisce medie viste in addestramento: su un trend in crescita prevede un tetto.
-- **Identificativi come feature.** Con abbastanza valori diversi l'albero memorizza i clienti.
-- **Early stopping sul test set.** Il numero di alberi è un iperparametro: sceglilo sulla validazione.
+- **Non sa estrapolare.** Un albero restituisce medie di valori visti nel training: se il trend è in crescita, a un certo punto si ferma.
+- **ID usati come feature.** Se i valori diversi sono tanti, l'albero impara a memoria i clienti.
+- **Early stopping sul test set.** Il numero di alberi è un iperparametro, quindi va scelto sul validation set.
 
-## Esercizio: La divisione al cuore di XGBoost
+## Esercizio: Lo split alla base di XGBoost
 
-Le librerie di boosting moderne scelgono le divisioni con gradienti e Hessiane, e imparano da che parte mandare i valori **mancanti**. Implementa quella singola ricerca: è gran parte di ciò che le rende efficaci su tabelle disordinate.
+Le librerie di boosting moderne scelgono gli split usando gradienti ed hessiane, e imparano da che parte mandare i valori **mancanti**. Implementa questa ricerca: è gran parte del motivo per cui funzionano così bene su tabelle disordinate.
 
-Completa [`exercise.py`](exercise.py), poi esegui dalla cartella principale del repository:
+Completa [`exercise.py`](exercise.py), poi lancia questo comando dalla cartella principale della repo:
 
 ```bash
 python learn.py check 7
 ```
 
-Sei bloccato? Leggi [`test_exercise.py`](test_exercise.py): mostra cosa deve fare ogni funzione. Quando hai finito, confronta con [`solution.py`](solution.py).
+Se ti blocchi, leggi [`test_exercise.py`](test_exercise.py): dai test si capisce che cosa deve fare ogni funzione. Quando hai finito, confronta il tuo codice con [`solution.py`](solution.py).
 
-## Prova tu
+## Tocca a te
 
-Partecipa a una competizione tabellare conclusa su Kaggle con LightGBM. **È fatto quando** la differenza tra la tua validazione locale e il punteggio privato è piccola: è più importante della posizione in classifica.
+Partecipa con LightGBM a una competizione Kaggle già conclusa su dati tabellari. **Hai finito quando** la differenza tra la tua validation locale e il punteggio privato è piccola: conta più della posizione in classifica.
 
-## Controlla di aver capito
+## Mettiti alla prova
 
-**1. In cosa random forest e boosting sono opposti?**
+**1. In che cosa random forest e boosting sono opposti?**
 
-- **A.** Le foreste mediano alberi profondi indipendenti, il boosting somma alberi piccoli in sequenza
-- **B.** Le foreste usano solo numeri
+- **A.** Le random forest fanno la media di alberi profondi e indipendenti, il boosting somma alberi piccoli in sequenza
+- **B.** Le random forest usano solo numeri
 - **C.** Il boosting non può andare in overfitting
 
 <details>
@@ -130,16 +130,16 @@ Partecipa a una competizione tabellare conclusa su Kaggle con LightGBM. **È fat
 
 </details>
 
-**2. Dimezzi il learning rate del boosting. Cosa devi cambiare?**
+**2. Dimezzi il learning rate del boosting. Che cosa devi cambiare?**
 
-- **A.** Nulla
+- **A.** Niente
 - **B.** Serve circa il doppio degli alberi
 - **C.** Serve la metà degli alberi
 
 <details>
 <summary>Risposta</summary>
 
-**B.** Passi più corti, più passi. Lascia decidere all'early stopping.
+**B.** Se i passi sono più corti ne servono di più. Lascia decidere all'early stopping.
 
 </details>
 
@@ -150,4 +150,4 @@ Partecipa a una competizione tabellare conclusa su Kaggle con LightGBM. **È fat
 
 ---
 
-[← 6. Regressione logistica e soglie di decisione](../06-logistic-regression/README.it.md) &nbsp;·&nbsp; [8. Clustering e PCA senza etichette →](../08-clustering-pca/README.it.md)
+[← 6. Regressione logistica e scelta della soglia](../06-logistic-regression/README.it.md) &nbsp;·&nbsp; [8. Clustering e PCA: lavorare senza etichette →](../08-clustering-pca/README.it.md)

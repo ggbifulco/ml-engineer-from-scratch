@@ -1,25 +1,25 @@
 [ML Engineer from scratch](../../README.it.md)
 
-# Tappa 4: Deep learning essenziale
+# Modulo 4: Le basi del deep learning
 
-Reti, transformer e un metodo per capire perché non imparano.
+Reti neurali, attention e un metodo per capire che cosa non va quando un modello non impara.
 
 [English](README.md) · Italiano
 
 ## Lezioni
 
-- **14. [Una rete neurale completa in NumPy](14-neural-network/README.it.md)** (100 min): Forward, backprop e addestramento su dati non lineari, senza framework.
-- **15. [Il training loop in PyTorch, riga per riga](15-pytorch-training-loop/README.it.md)** (80 min): Dataset, loop, validazione e checkpoint: lo scheletro che riuserai in ogni progetto.
-- **16. [Quando la rete non impara](16-training-debugging/README.it.md)** (60 min): Un protocollo di diagnosi: dal singolo batch alle curve, un sospetto alla volta.
-- **17. [Embedding: il significato come posizione](17-embeddings/README.it.md)** (80 min): Dal contesto ai vettori, dalla similarità alla ricerca semantica.
-- **18. [L'attenzione, un tensore alla volta](18-attention/README.it.md)** (100 min): Query, key, value, maschera causale e più teste: il cuore di ogni transformer.
+- **14. [Una rete neurale completa in NumPy](14-neural-network/README.it.md)** (100 min): Forward, backpropagation e training su dati non lineari, senza usare framework.
+- **15. [Il training loop in PyTorch, riga per riga](15-pytorch-training-loop/README.it.md)** (80 min): Dataset, loop, validation e checkpoint: la struttura che riuserai in ogni progetto.
+- **16. [Cosa fare quando la rete non impara](16-training-debugging/README.it.md)** (60 min): Un metodo di debug: dal singolo batch alle curve, un controllo alla volta.
+- **17. [Embedding: rappresentare il significato con i vettori](17-embeddings/README.it.md)** (80 min): Come si ricavano dal contesto, come si confrontano e come si usano per la ricerca semantica.
+- **18. [L'attention, un tensore alla volta](18-attention/README.it.md)** (100 min): Query, key, value, maschera causale e multi-head: il meccanismo al centro di ogni transformer.
 
-## Progetto: Classificatore di testi a confronto
+## Progetto: Tre classificatori di testo a confronto
 
-TF-IDF con regressione logistica, embedding più classificatore lineare, transformer adattato: chi vince, e a quale prezzo?
+TF-IDF con regressione logistica, embedding con classificatore lineare, transformer con fine-tuning: chi vince, e a che costo?
 
-Circa 14 ore. **È finito quando:**
+Circa 14 ore. **Hai finito quando:**
 
-- [ ] Stesse divisioni e più semi per tutti
-- [ ] Latenza e costo accanto alla qualità
-- [ ] Una raccomandazione che cita i numeri
+- [ ] Tutti i modelli usano gli stessi split e più seed
+- [ ] Oltre alla qualità hai misurato latenza e costo
+- [ ] La raccomandazione finale si basa sui numeri

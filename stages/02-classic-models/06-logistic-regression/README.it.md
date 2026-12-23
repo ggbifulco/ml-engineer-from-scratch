@@ -1,24 +1,24 @@
-[ML Engineer from scratch](../../../README.it.md) / [Modelli classici](../README.it.md)
+[ML Engineer from scratch](../../../README.it.md) / [Machine learning classico](../README.it.md)
 
-# Regressione logistica e soglie di decisione
+# Regressione logistica e scelta della soglia
 
-Dalla probabilità all'azione: la soglia è una scelta di costo, non 0,5.
+Dalla probabilità alla decisione: la soglia dipende dai costi, non è sempre 0,5.
 
 [English](README.md) · Italiano &nbsp;|&nbsp; 60 min &nbsp;|&nbsp; [Codice](lesson.py) &nbsp;|&nbsp; [Apri in Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/02-classic-models/06-logistic-regression/lesson.ipynb) &nbsp;|&nbsp; [Leggila sul sito](https://futureintelligence.space/academy/paths/ml-engineer/logistic-regression)
 
-## Perché ti serve
+## A cosa serve
 
-Moltissime decisioni aziendali sono un sì o un no: approvare, bloccare, richiamare. La regressione logistica dà una probabilità, è veloce, spiegabile e ancora oggi difficile da battere quando le feature sono buone. Ma il modello non decide: decide la soglia, e quella tocca a te.
+Tantissime decisioni aziendali sono un sì o un no: approvare, bloccare, richiamare. La regressione logistica restituisce una probabilità, è veloce, si spiega facilmente e, con buone feature, è ancora oggi difficile da battere. Ma a decidere non è il modello: è la soglia, e quella la scegli tu.
 
 ## Come funziona
 
-Si calcola una somma pesata come nella regressione lineare, poi la **sigmoide** `1 / (1 + e^-z)` la comprime tra 0 e 1. La somma pesata ha un significato preciso: è il logaritmo delle quote. La loss è la cross-entropy, che qui è convessa: un solo minimo, nessun dramma di inizializzazione.
+Si calcola una somma pesata, come nella regressione lineare, e poi la **sigmoide** `1 / (1 + e^-z)` la porta tra 0 e 1. La somma pesata ha un significato preciso: è il logaritmo degli odds. La loss è la cross-entropy, che in questo caso è convessa: il minimo è uno solo e l'inizializzazione non è un problema.
 
-Per la **soglia**, confronta i costi. Se bloccare un cliente onesto costa `FP` e lasciar passare una frode costa `FN`, agisci quando `p > FP / (FP + FN)`. La formula vale se le probabilità sono calibrate; altrimenti cerca la soglia che minimizza il costo su dati di validazione.
+Per scegliere la **soglia** si confrontano i costi. Se bloccare un cliente onesto costa `FP` e lasciar passare una frode costa `FN`, conviene agire quando `p > FP / (FP + FN)`. La formula vale solo se le probabilità sono calibrate; altrimenti cerca sul validation set la soglia che riduce al minimo il costo.
 
-## Costruiscilo
+## Scriviamo il codice
 
-Un rilevatore di frodi addestrato da zero, con la soglia scelta in euro.
+Costruiamo da zero un modello antifrode e scegliamo la soglia ragionando in euro.
 
 ```python
 import numpy as np
@@ -56,9 +56,9 @@ for t in (0.5, best):
     print(f"threshold {t:.2f}: accuracy {((pte >= t) == yte).mean():.1%}, cost on test {cost(pte, yte, t)}")
 ```
 
-La soglia 0,5 ha l'accuratezza più alta e il costo peggiore. È l'esempio più concreto del perché l'accuratezza non è l'obiettivo.
+Con la soglia a 0,5 l'accuracy è la più alta e il costo il peggiore. Difficile trovare un esempio più chiaro del perché l'accuracy non è l'obiettivo.
 
-Eseguilo: `python learn.py run 6`. Sulla CPU di un portatile stampa (i tempi cambiano):
+Per eseguirlo: `python learn.py run 6`. Su un portatile, senza GPU, l'output è questo (i tempi possono cambiare):
 
 ```text
 odds multipliers: [3.21 1.08 5.26] (amount, hour, new device)
@@ -69,33 +69,33 @@ threshold 0.05: accuracy 51.6%, cost on test 12440
 
 ## In produzione
 
-Spesso due soglie funzionano meglio di una: sotto la prima si approva, sopra la seconda si blocca, nel mezzo decide una persona. La fascia centrale si dimensiona su quante pratiche il team riesce a vedere ogni giorno. Rivedi i costi con chi conosce il business ogni trimestre: cambiano più spesso del modello.
+Spesso due soglie funzionano meglio di una: sotto la prima si approva, sopra la seconda si blocca, e nel mezzo decide una persona. La fascia centrale va dimensionata in base a quante pratiche il team riesce a esaminare ogni giorno. Rivedi i costi ogni trimestre con chi conosce il business, perché cambiano più spesso del modello.
 
-## Dove si rompe
+## Errori tipici
 
-- **Ricampionare le classi e poi usare le probabilità.** Dopo un sovracampionamento le probabilità sono gonfiate. Meglio spostare la soglia.
-- **Separazione perfetta.** Se una feature divide esattamente le classi i pesi crescono all'infinito: di solito è una fuga di informazione dal futuro.
-- **Relazioni a U.** Il modello è lineare nei logit: un rischio alto sia per i giovanissimi sia per gli anziani richiede di trasformare l'età.
+- **Fare resampling delle classi e poi usare le probabilità.** Dopo un oversampling le probabilità sono gonfiate. Meglio spostare la soglia.
+- **Separazione perfetta.** Se una feature divide esattamente le classi, i pesi crescono all'infinito. Di solito è un caso di leakage: stai usando un'informazione che arriva dal futuro.
+- **Relazioni a U.** Il modello è lineare nei logit. Se il rischio è alto sia per i giovanissimi sia per gli anziani, l'età va trasformata.
 
 ## Esercizio: Dalle probabilità alle decisioni
 
-Addestra il modello con il metodo di Newton, che richiede pochi passi invece di migliaia, poi trasforma le probabilità nella decisione meno costosa. Con probabilità calibrate la soglia migliore ha una formula: non serve cercarla.
+Addestra il modello con il metodo di Newton, che converge in pochi passi invece che in migliaia, poi usa le probabilità per prendere la decisione meno costosa. Se sono calibrate, la soglia migliore si ricava con una formula e non serve cercarla.
 
-Completa [`exercise.py`](exercise.py), poi esegui dalla cartella principale del repository:
+Completa [`exercise.py`](exercise.py), poi lancia questo comando dalla cartella principale della repo:
 
 ```bash
 python learn.py check 6
 ```
 
-Sei bloccato? Leggi [`test_exercise.py`](test_exercise.py): mostra cosa deve fare ogni funzione. Quando hai finito, confronta con [`solution.py`](solution.py).
+Se ti blocchi, leggi [`test_exercise.py`](test_exercise.py): dai test si capisce che cosa deve fare ogni funzione. Quando hai finito, confronta il tuo codice con [`solution.py`](solution.py).
 
-## Prova tu
+## Tocca a te
 
-Scegli un problema sì/no che conosci e fai stimare i costi dei due errori a tre persone. **È fatto quando** mostri come cambia la soglia con le tre stime e quanto costerebbe restare a 0,5.
+Scegli un problema sì/no che conosci e chiedi a tre persone di stimare il costo dei due tipi di errore. **Hai finito quando** sai mostrare come cambia la soglia con le tre stime e quanto costerebbe restare a 0,5.
 
-## Controlla di aver capito
+## Mettiti alla prova
 
-**1. Un falso negativo costa 9 volte un falso positivo. Con probabilità calibrate, la soglia ottimale è…**
+**1. Un falso negativo costa 9 volte un falso positivo. Se le probabilità sono calibrate, la soglia ottimale è…**
 
 - **A.** 0,9
 - **B.** 0,5
@@ -108,16 +108,16 @@ Scegli un problema sì/no che conosci e fai stimare i costi dei due errori a tre
 
 </details>
 
-**2. Un coefficiente di 0,7 significa che aumentando la feature di 1…**
+**2. Un coefficiente di 0,7 significa che, se la feature aumenta di 1…**
 
 - **A.** la probabilità sale di 0,7
-- **B.** le quote (odds) si moltiplicano per circa 2
+- **B.** gli odds si moltiplicano circa per 2
 - **C.** la classe cambia
 
 <details>
 <summary>Risposta</summary>
 
-**B.** exp(0,7) ≈ 2. L'effetto sulla probabilità dipende dal punto di partenza.
+**B.** exp(0,7) ≈ 2. L'effetto sulla probabilità dipende dal valore di partenza.
 
 </details>
 
@@ -128,4 +128,4 @@ Scegli un problema sì/no che conosci e fai stimare i costi dei due errori a tre
 
 ---
 
-[← 5. Regressione lineare, sul serio](../05-linear-regression/README.it.md) &nbsp;·&nbsp; [7. Alberi e gradient boosting →](../07-gradient-boosting/README.it.md)
+[← 5. Regressione lineare fatta bene](../05-linear-regression/README.it.md) &nbsp;·&nbsp; [7. Alberi decisionali e gradient boosting →](../07-gradient-boosting/README.it.md)

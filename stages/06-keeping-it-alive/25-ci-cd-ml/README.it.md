@@ -1,28 +1,28 @@
-[ML Engineer from scratch](../../../README.it.md) / [Tenerlo vivo](../README.it.md)
+[ML Engineer from scratch](../../../README.it.md) / [Monitorare e migliorare](../README.it.md)
 
 # CI/CD per il machine learning
 
-Testare codice, dati e modello, e rilasciare con un ritorno sicuro.
+Testare codice, dati e modello, e fare deploy sapendo di poter tornare indietro.
 
 [English](README.md) · Italiano &nbsp;|&nbsp; 60 min &nbsp;|&nbsp; [Codice](lesson.py) &nbsp;|&nbsp; [Apri in Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/06-keeping-it-alive/25-ci-cd-ml/lesson.ipynb) &nbsp;|&nbsp; [Leggila sul sito](https://futureintelligence.space/academy/paths/ml-engineer/ci-cd-ml)
 
-## Perché ti serve
+## A cosa serve
 
-In un sistema ML il comportamento può cambiare per tre motivi: il codice, i dati, il modello. I test tradizionali coprono solo il primo. Senza una rete per gli altri due, ogni rilascio è un atto di fede e i team smettono di rilasciare.
+In un sistema di ML il comportamento può cambiare per tre motivi: il codice, i dati, il modello. I test tradizionali coprono solo il primo. Se gli altri due restano scoperti, ogni release diventa un atto di fede e il team smette di farne.
 
 ## Come funziona
 
-Tre livelli di controllo, dal più frequente al più raro:
+I controlli sono di tre livelli, dal più frequente al più raro:
 
-- **A ogni modifica** (minuti): test delle funzioni, contratto dei dati su un campione, mini addestramento che verifica che la loss scenda.
-- **A ogni nuovo modello** (decine di minuti): metrica complessiva e per sottogruppo contro il modello in uso, **test comportamentali**, latenza e dimensione.
-- **Al rilascio**: ombra, canary, ritorno automatico se un guardiano peggiora.
+- **A ogni modifica** (minuti): test delle funzioni, validazione dei dati su un campione, un mini training per verificare che la loss scenda.
+- **A ogni nuovo modello** (decine di minuti): metrica complessiva e per sottogruppo a confronto con il modello in produzione, **test comportamentali**, latenza e dimensioni.
+- **Al rilascio**: shadow, canary e rollback automatico se peggiora una metrica di controllo.
 
-I test comportamentali sono i più istruttivi. **Invarianza**: ciò che non deve contare non conta. **Direzione**: più debiti, rischio non minore. **Minimi**: casi ovvi che non si possono sbagliare.
+I test comportamentali sono quelli da cui si impara di più. **Invarianza**: quello che non deve contare non conta. **Direzione**: con più debiti il rischio non può scendere. **Casi minimi**: esempi ovvi che il modello non può sbagliare.
 
-## Costruiscilo
+## Scriviamo il codice
 
-Una porta di rilascio che boccia un modello con metrica migliore ma comportamento inaccettabile.
+Scriviamo un quality gate che boccia un modello con una metrica migliore ma un comportamento inaccettabile.
 
 ```python
 import time
@@ -65,7 +65,7 @@ for name in ("current", "candidate"):
     for c, ok in result.items(): print("  ", "PASS" if ok else "FAIL", c)
 ```
 
-Eseguilo: `python learn.py run 25`. Sulla CPU di un portatile stampa (i tempi cambiano):
+Per eseguirlo: `python learn.py run 25`. Su un portatile, senza GPU, l'output è questo (i tempi possono cambiare):
 
 ```text
 current: RELEASE
@@ -85,37 +85,37 @@ candidate: BLOCKED
 
 ## In produzione
 
-In GitHub Actions bastano due flussi: uno sulla pull request con i test rapidi, uno pianificato o manuale che addestra, valuta e registra il candidato. Le soglie stanno in un file versionato, così allentarne una richiede una revisione. Prova il ritorno alla versione precedente **prima** di averne bisogno, compreso il ripristino di preprocessing e soglia.
+Su GitHub Actions bastano due workflow: uno che lancia i test rapidi a ogni pull request e uno, pianificato o manuale, che addestra il candidato, lo valuta e lo registra. Tieni le soglie in un file versionato, così per abbassarle serve una review. E prova il rollback **prima** di averne bisogno, compreso il ripristino di preprocessing e soglia.
 
-## Dove si rompe
+## Errori tipici
 
-- **Test che falliscono a caso.** Senza semi fissi e tolleranze sensate il team impara a rilanciare finché passa.
-- **Togliere la colonna sensibile non basta.** Altre variabili la ricostruiscono: misura i risultati per gruppo.
-- **Modello e codice rilasciati separatamente** senza controllo di compatibilità.
+- **Flaky test.** Senza seed fissi e tolleranze sensate, il team si abitua a rilanciare i test finché passano.
+- **Togliere la colonna sensibile non basta.** Altre variabili permettono di ricostruirla: misura i risultati per gruppo.
+- **Deploy separati di modello e codice** senza un controllo di compatibilità.
 
-## Esercizio: Il cancello che blocca i modelli cattivi
+## Esercizio: Il quality gate che blocca i modelli peggiori
 
-Una media migliore può nascondere un disastro per un piccolo gruppo di utenti. Scrivi un cancello di rilascio che confronti candidato e modello attivo nel complesso, per segmento, sulla latenza e sui casi che non devono mai rompersi, e che spieghi ogni rifiuto.
+Una media migliore può nascondere un disastro per un piccolo gruppo di utenti. Scrivi un quality gate che confronti il nuovo modello con quello in produzione: nel complesso, per segmento, sulla latenza e sui casi che non può sbagliare. Per ogni bocciatura deve spiegare il motivo.
 
-Completa [`exercise.py`](exercise.py), poi esegui dalla cartella principale del repository:
+Completa [`exercise.py`](exercise.py), poi lancia questo comando dalla cartella principale della repo:
 
 ```bash
 python learn.py check 25
 ```
 
-Sei bloccato? Leggi [`test_exercise.py`](test_exercise.py): mostra cosa deve fare ogni funzione. Quando hai finito, confronta con [`solution.py`](solution.py).
+Se ti blocchi, leggi [`test_exercise.py`](test_exercise.py): dai test si capisce che cosa deve fare ogni funzione. Quando hai finito, confronta il tuo codice con [`solution.py`](solution.py).
 
-## Prova tu
+## Tocca a te
 
-Aggiungi a un tuo repository la porta di rilascio con almeno sei controlli. **È fatto quando** tre modelli volutamente difettosi vengono bloccati, ciascuno da un controllo diverso.
+Aggiungi a un tuo repository un quality gate con almeno sei controlli. **Hai finito quando** tre modelli difettosi, preparati apposta, vengono bloccati ognuno da un controllo diverso.
 
-## Controlla di aver capito
+## Mettiti alla prova
 
-**1. Un test di invarianza verifica che…**
+**1. Che cosa verifica un test di invarianza?**
 
-- **A.** una modifica irrilevante all'ingresso non cambi la previsione
-- **B.** l'accuratezza sia alta
-- **C.** il codice compili
+- **A.** Che una modifica irrilevante dell'input non cambi la predizione
+- **B.** Che l'accuracy sia alta
+- **C.** Che il codice compili
 
 <details>
 <summary>Risposta</summary>
@@ -124,16 +124,16 @@ Aggiungi a un tuo repository la porta di rilascio con almeno sei controlli. **È
 
 </details>
 
-**2. Cosa va eseguito a ogni pull request?**
+**2. Che cosa va eseguito a ogni pull request?**
 
-- **A.** L'addestramento completo
-- **B.** Test rapidi e un mini addestramento su dati ridotti
-- **C.** Nulla, si testa in produzione
+- **A.** Il training completo
+- **B.** Test rapidi e un mini training su pochi dati
+- **C.** Niente, si testa in produzione
 
 <details>
 <summary>Risposta</summary>
 
-**B.** Un controllo che dura ore viene aggirato.
+**B.** Se un controllo dura ore, prima o poi qualcuno troverà il modo di evitarlo.
 
 </details>
 
@@ -144,4 +144,4 @@ Aggiungi a un tuo repository la porta di rilascio con almeno sei controlli. **È
 
 ---
 
-[← 24. Drift: accorgersi che il mondo è cambiato](../24-drift-monitoring/README.it.md) &nbsp;·&nbsp; [26. Quantizzazione: gli stessi pesi in meno bit →](../26-quantization/README.it.md)
+[← 24. Drift: quando i dati cambiano](../24-drift-monitoring/README.it.md) &nbsp;·&nbsp; [26. Quantizzazione: gli stessi pesi in meno bit →](../26-quantization/README.it.md)

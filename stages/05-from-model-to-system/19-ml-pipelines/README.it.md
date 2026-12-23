@@ -1,27 +1,27 @@
-[ML Engineer from scratch](../../../README.it.md) / [Dal modello al sistema](../README.it.md)
+[ML Engineer from scratch](../../../README.it.md) / [Dal modello alla produzione](../README.it.md)
 
 # Dal notebook alla pipeline
 
-Passi riproducibili, dati validati e un solo artefatto da spostare.
+Step riproducibili, dati validati e un solo artefatto da portare in produzione.
 
 [English](README.md) · Italiano &nbsp;|&nbsp; 65 min &nbsp;|&nbsp; [Codice](lesson.py) &nbsp;|&nbsp; [Apri in Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/05-from-model-to-system/19-ml-pipelines/lesson.ipynb) &nbsp;|&nbsp; [Leggila sul sito](https://futureintelligence.space/academy/paths/ml-engineer/ml-pipelines)
 
-## Perché ti serve
+## A cosa serve
 
-Il notebook è ottimo per scoprire e pessimo per ripetere: celle eseguite in ordine sparso, file sul portatile di qualcuno, un filtro di cui nessuno ricorda il motivo. Una pipeline trasforma la scoperta in qualcosa che un collega può rilanciare tra sei mesi.
+Il notebook è ottimo per esplorare e pessimo per ripetere: celle eseguite in ordine sparso, file sul portatile di qualcuno, un filtro che nessuno ricorda perché ci sia. Una pipeline trasforma quel lavoro in qualcosa che un collega può rilanciare tra sei mesi.
 
 ## Come funziona
 
-Una pipeline di addestramento ha sempre le stesse tappe: **carica → valida → dividi → addestra → valuta → decidi → salva**. Due di queste mancano quasi sempre nei notebook:
+Una pipeline di training ha sempre le stesse fasi: **carica → valida → dividi → addestra → valuta → decidi → salva**. Due di queste nei notebook mancano quasi sempre:
 
-- **Valida**: un contratto sui dati, con colonne, tipi, intervalli, quota di valori mancanti, volume minimo.
-- **Decidi**: confronto automatico con il modello in uso. Se non è migliore, non si pubblica.
+- **Validazione**: i dati devono rispettare requisiti precisi su colonne, tipi, intervalli, percentuale di valori mancanti e volume minimo.
+- **Decisione**: il nuovo modello viene confrontato in automatico con quello in produzione. Se non è migliore, non si pubblica.
 
-Ogni passo è una funzione senza stato nascosto: stessi ingressi, stessa uscita. Accanto al modello si salva un **manifesto**: impronta dei dati, versione del codice, parametri, metriche.
+Ogni step è una funzione senza stato nascosto: a parità di input, dà sempre lo stesso output. Accanto al modello si salva un **manifest** con l'hash dei dati, la versione del codice, i parametri e le metriche.
 
-## Costruiscilo
+## Scriviamo il codice
 
-Una pipeline completa in un file, con contratto sui dati e porta di promozione.
+Scriviamo una pipeline completa in un solo file, con la validazione dei dati e il controllo che decide se promuovere il modello.
 
 ```python
 import hashlib, json, pathlib, joblib
@@ -83,7 +83,7 @@ try: run(broken, {})
 except ValueError as e: print(e)
 ```
 
-Eseguilo: `python learn.py run 19`. Sulla CPU di un portatile stampa (i tempi cambiano):
+Per eseguirlo: `python learn.py run 19`. Su un portatile, senza GPU, l'output è questo (i tempi possono cambiare):
 
 ```text
 promoted: 0.514
@@ -94,55 +94,55 @@ data contract broken: age: 5000 values outside (16, 110)
 
 ## In produzione
 
-Un orchestratore (Airflow, Dagster, Prefect) serve a pianificare, riprovare e avvisare: la logica resta nelle tue funzioni, così puoi eseguirla anche in locale. Fissa le versioni delle dipendenze con un lockfile. I file `joblib` e `pickle` eseguono codice quando li apri: caricali solo da fonti tue.
+Un orchestratore come Airflow, Dagster o Prefect serve a pianificare, riprovare e avvisare. La logica lasciala nelle tue funzioni, così puoi eseguirla anche in locale. Blocca le versioni delle dipendenze con un lockfile. E ricorda che i file `joblib` e `pickle` eseguono codice quando li apri: carica solo quelli che hai creato tu.
 
-## Dove si rompe
+## Errori tipici
 
-- **Passi non ripetibili.** Rilanciare dopo un errore raddoppia le righe. Ogni passo deve sovrascrivere, non aggiungere.
-- **Confronto su test diversi.** Il nuovo modello su dati di oggi, il vecchio con il numero di sei mesi fa. Rivaluta entrambi sugli stessi dati.
-- **Contratti troppo stretti.** Se la pipeline si ferma ogni lunedì, qualcuno spegnerà i controlli.
+- **Step non idempotenti.** Rilanci dopo un errore e le righe raddoppiano. Ogni step deve sovrascrivere, non aggiungere.
+- **Confronto su test set diversi.** Il nuovo modello viene valutato sui dati di oggi, il vecchio con il numero di sei mesi fa. Rivaluta entrambi sugli stessi dati.
+- **Requisiti troppo rigidi.** Se la pipeline si blocca ogni lunedì, prima o poi qualcuno disattiverà i controlli.
 
-## Esercizio: Esegui solo ciò che è cambiato
+## Esercizio: Rieseguire solo quello che è cambiato
 
-Una pipeline è affidabile quando gli stessi ingressi danno le stesse uscite e nulla gira due volte senza motivo. Costruiscine una piccola: calcola l'impronta di codice, parametri e risultati a monte, e riusa un passo solo se coincidono tutti e tre.
+Una pipeline è affidabile se con gli stessi input dà gli stessi output e se niente viene eseguito due volte senza motivo. Costruiscine una piccola: calcola l'hash del codice, dei parametri e dei risultati degli step precedenti, e riutilizza uno step solo se coincidono tutti e tre.
 
-Completa [`exercise.py`](exercise.py), poi esegui dalla cartella principale del repository:
+Completa [`exercise.py`](exercise.py), poi lancia questo comando dalla cartella principale della repo:
 
 ```bash
 python learn.py check 19
 ```
 
-Sei bloccato? Leggi [`test_exercise.py`](test_exercise.py): mostra cosa deve fare ogni funzione. Quando hai finito, confronta con [`solution.py`](solution.py).
+Se ti blocchi, leggi [`test_exercise.py`](test_exercise.py): dai test si capisce che cosa deve fare ogni funzione. Quando hai finito, confronta il tuo codice con [`solution.py`](solution.py).
 
-## Prova tu
+## Tocca a te
 
-Converti un tuo notebook in una pipeline avviabile con un solo comando. **È fatto quando** una persona la esegue su un'altra macchina e ottiene lo stesso manifesto, tranne la data.
+Trasforma un tuo notebook in una pipeline che parte con un solo comando. **Hai finito quando** un'altra persona la esegue sul suo computer e ottiene lo stesso manifest, tranne la data.
 
-## Controlla di aver capito
+## Mettiti alla prova
 
-**1. Perché salvare preprocessing e modello insieme?**
+**1. Perché conviene salvare insieme preprocessing e modello?**
 
-- **A.** Occupa meno spazio
-- **B.** Non si può applicare per errore una versione diversa
+- **A.** Occupano meno spazio
+- **B.** Così non si può usare per errore una versione diversa
 - **C.** È più veloce
 
 <details>
 <summary>Risposta</summary>
 
-**B.** Un modello con lo scaler sbagliato non dà errori: dà previsioni sbagliate.
+**B.** Un modello con lo scaler sbagliato non dà errori: dà predizioni sbagliate.
 
 </details>
 
-**2. Quando deve fermarsi una pipeline di addestramento?**
+**2. Quando si deve fermare una pipeline di training?**
 
-- **A.** Appena i dati violano il contratto
+- **A.** Appena i dati non rispettano i requisiti
 - **B.** Mai, meglio avere comunque un modello
-- **C.** Solo se manca memoria
+- **C.** Solo se finisce la memoria
 
 <details>
 <summary>Risposta</summary>
 
-**A.** Un fallimento visibile oggi costa meno di un modello addestrato su dati corrotti.
+**A.** Un errore visibile oggi costa meno di un modello addestrato su dati corrotti.
 
 </details>
 
@@ -153,4 +153,4 @@ Converti un tuo notebook in una pipeline avviabile con un solo comando. **È fat
 
 ---
 
-[← 18. L'attenzione, un tensore alla volta](../../04-essential-deep-learning/18-attention/README.it.md) &nbsp;·&nbsp; [20. Esperimenti che si possono difendere →](../20-experiment-tracking/README.it.md)
+[← 18. L'attention, un tensore alla volta](../../04-essential-deep-learning/18-attention/README.it.md) &nbsp;·&nbsp; [20. Experiment tracking e confronti affidabili →](../20-experiment-tracking/README.it.md)

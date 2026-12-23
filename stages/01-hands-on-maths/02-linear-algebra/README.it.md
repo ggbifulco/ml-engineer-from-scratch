@@ -1,25 +1,25 @@
-[ML Engineer from scratch](../../../README.it.md) / [Matematica con le mani](../README.it.md)
+[ML Engineer from scratch](../../../README.it.md) / [La matematica che serve](../README.it.md)
 
-# Algebra lineare che si usa davvero
+# L'algebra lineare che si usa davvero
 
-Matrici come trasformazioni, proiezioni e SVD: cosa conserva un modello e cosa butta via.
+Matrici come trasformazioni, proiezioni e SVD: che cosa conserva un modello e che cosa butta via.
 
 [English](README.md) · Italiano &nbsp;|&nbsp; 75 min &nbsp;|&nbsp; [Codice](lesson.py) &nbsp;|&nbsp; [Apri in Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/01-hands-on-maths/02-linear-algebra/lesson.ipynb) &nbsp;|&nbsp; [Leggila sul sito](https://futureintelligence.space/academy/paths/ml-engineer/linear-algebra)
 
-## Perché ti serve
+## A cosa serve
 
-Ogni layer lineare è una matrice, ogni embedding è un vettore, ogni ricerca semantica è un prodotto scalare. Non ti serve saper invertire matrici a mano. Ti serve capire a occhio cosa fa una matrice allo spazio: quali direzioni allunga, quali schiaccia, quali cancella.
+Ogni layer lineare è una matrice, ogni embedding è un vettore, ogni ricerca semantica è un prodotto scalare. Non devi saper invertire le matrici a mano: devi capire a colpo d'occhio che cosa fa una matrice allo spazio, cioè quali direzioni allunga, quali schiaccia e quali elimina.
 
 ## Come funziona
 
-- **Prodotto scalare.** Misura quanto due vettori puntano nella stessa direzione, pesato per le loro lunghezze. Dividendo per le norme ottieni la similarità coseno.
-- **Matrice per vettore.** Il risultato è una combinazione delle colonne della matrice. Le colonne sono il vocabolario, il vettore dice quanto usarne di ciascuna.
-- **Rango.** Quante direzioni indipendenti sopravvivono alla trasformazione.
-- **SVD.** Ogni matrice si scompone in rotazione, stiramento, rotazione: `M = U · S · Vᵀ`. I valori in `S` sono ordinati per importanza, quindi tenere i primi *k* dà la migliore approssimazione possibile di rango *k*.
+- **Prodotto scalare.** Misura quanto due vettori puntano nella stessa direzione, tenendo conto anche della loro lunghezza. Se dividi per le norme ottieni la cosine similarity.
+- **Matrice per vettore.** Il risultato è una combinazione delle colonne della matrice: il vettore dice quanto prendere di ognuna.
+- **Rango.** È il numero di direzioni indipendenti che sopravvivono alla trasformazione.
+- **SVD.** Ogni matrice si può scomporre in una rotazione, un allungamento e un'altra rotazione: `M = U · S · Vᵀ`. I valori in `S` sono in ordine di importanza, quindi tenendo i primi *k* ottieni la migliore approssimazione possibile di rango *k*.
 
-## Costruiscilo
+## Scriviamo il codice
 
-Costruiamo dati che sembrano a 50 dimensioni ma ne nascondono 3, e lasciamo che la SVD lo scopra.
+Creiamo dei dati che sembrano avere 50 dimensioni ma in realtà ne hanno 3, e lasciamo che sia la SVD a scoprirlo.
 
 ```python
 import numpy as np
@@ -46,7 +46,7 @@ along = (v @ d) * d
 print("leftover is orthogonal:", np.isclose((v - along) @ d, 0))
 ```
 
-Eseguilo: `python learn.py run 2`. Sulla CPU di un portatile stampa (i tempi cambiano):
+Per eseguirlo: `python learn.py run 2`. Su un portatile, senza GPU, l'output è questo (i tempi possono cambiare):
 
 ```text
 first singular values: [144.  124.9 103.2   1.2   1.2   1.1]
@@ -59,33 +59,33 @@ leftover is orthogonal: True
 
 ## In produzione
 
-Il basso rango è ovunque: LoRA addestra due matrici sottili al posto di una enorme, la PCA comprime feature, i sistemi di raccomandazione fattorizzano la matrice utenti × prodotti. Per risolvere sistemi lineari usa `np.linalg.solve` o `lstsq`, mai l'inversa esplicita: è più lenta e numericamente peggiore.
+Il rango basso è ovunque: LoRA addestra due matrici strette al posto di una enorme, la PCA comprime le feature, i sistemi di raccomandazione fattorizzano la matrice utenti × prodotti. Per risolvere un sistema lineare usa `np.linalg.solve` o `lstsq` e non calcolare mai l'inversa: è più lenta e numericamente meno precisa.
 
-## Dove si rompe
+## Errori tipici
 
-- **Coseno e prodotto scalare non sono intercambiabili.** Coincidono solo con vettori normalizzati. Se il tuo modello di embedding non normalizza, l'ordinamento cambia.
-- **Matrici mal condizionate.** Se il rapporto tra il valore singolare massimo e il minimo è enorme, piccoli errori in ingresso esplodono in uscita. Due feature quasi identiche bastano a causarlo.
-- **SVD senza centrare i dati.** La prima direzione finisce per descrivere la media, non la variazione.
+- **Coseno e prodotto scalare non sono intercambiabili.** Danno lo stesso risultato solo se i vettori sono normalizzati. Se il tuo modello di embedding non li normalizza, l'ordine dei risultati cambia.
+- **Matrici mal condizionate.** Quando il valore singolare più grande è enormemente maggiore del più piccolo, un piccolo errore in input diventa enorme in output. Bastano due feature quasi identiche.
+- **SVD su dati non centrati.** La prima direzione finisce per descrivere la media invece della variabilità.
 
-## Esercizio: Trova la direzione principale moltiplicando
+## Esercizio: Trovare la direzione principale con le moltiplicazioni
 
-Non serve una decomposizione completa per trovare ciò che conta di più in una matrice: continua a moltiplicare e vince la direzione più forte. Implementa il metodo delle potenze, estrai le componenti una alla volta, poi scegli il rango in base all'energia da conservare.
+Per trovare la direzione più importante di una matrice non serve una decomposizione completa: basta continuare a moltiplicare, e alla fine prevale la più forte. Implementa il metodo delle potenze, estrai le componenti una alla volta e scegli il rango in base all'energia che vuoi conservare.
 
-Completa [`exercise.py`](exercise.py), poi esegui dalla cartella principale del repository:
+Completa [`exercise.py`](exercise.py), poi lancia questo comando dalla cartella principale della repo:
 
 ```bash
 python learn.py check 2
 ```
 
-Sei bloccato? Leggi [`test_exercise.py`](test_exercise.py): mostra cosa deve fare ogni funzione. Quando hai finito, confronta con [`solution.py`](solution.py).
+Se ti blocchi, leggi [`test_exercise.py`](test_exercise.py): dai test si capisce che cosa deve fare ogni funzione. Quando hai finito, confronta il tuo codice con [`solution.py`](solution.py).
 
-## Prova tu
+## Tocca a te
 
-Carica un'immagine in scala di grigi come matrice e ricostruiscila con rango 5, 20 e 80. **È fatto quando** hai un grafico errore contro numeri salvati e sai indicare il rango minimo a cui l'immagine resta riconoscibile.
+Carica un'immagine in scala di grigi come matrice e ricostruiscila con rango 5, 20 e 80. **Hai finito quando** hai un grafico che mette a confronto l'errore e la quantità di numeri salvati, e sai dire qual è il rango minimo con cui l'immagine è ancora riconoscibile.
 
-## Controlla di aver capito
+## Mettiti alla prova
 
-**1. Cosa indica un valore singolare vicino a zero?**
+**1. Che cosa indica un valore singolare vicino a zero?**
 
 - **A.** Una direzione che la matrice quasi annulla
 - **B.** Un errore di calcolo
@@ -94,11 +94,11 @@ Carica un'immagine in scala di grigi come matrice e ricostruiscila con rango 5, 
 <details>
 <summary>Risposta</summary>
 
-**A.** I valori singolari sono i fattori di stiramento lungo direzioni ortogonali: zero significa informazione persa.
+**A.** I valori singolari dicono quanto la matrice allunga lo spazio lungo direzioni ortogonali: zero vuol dire informazione persa.
 
 </details>
 
-**2. Una matrice 1000×1000 di rango 8 quanti numeri richiede se fattorizzata?**
+**2. Quanti numeri servono per memorizzare una matrice 1000×1000 di rango 8 fattorizzata?**
 
 - **A.** 1.000.000
 - **B.** 8.000
@@ -107,7 +107,7 @@ Carica un'immagine in scala di grigi come matrice e ricostruiscila con rango 5, 
 <details>
 <summary>Risposta</summary>
 
-**C.** Due fattori 1000×8 e 8×1000: è esattamente l'idea su cui si basa LoRA.
+**C.** Bastano due fattori, 1000×8 e 8×1000: è esattamente l'idea su cui si basa LoRA.
 
 </details>
 
@@ -118,4 +118,4 @@ Carica un'immagine in scala di grigi come matrice e ricostruiscila con rango 5, 
 
 ---
 
-[← 1. Pensare in vettori con NumPy](../01-numpy-vectors/README.it.md) &nbsp;·&nbsp; [3. Probabilità per chi addestra modelli →](../03-probability-for-ml/README.it.md)
+[← 1. NumPy: ragionare per vettori](../01-numpy-vectors/README.it.md) &nbsp;·&nbsp; [3. La probabilità che serve nel machine learning →](../03-probability-for-ml/README.it.md)

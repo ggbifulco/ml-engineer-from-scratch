@@ -1,26 +1,26 @@
-[ML Engineer from scratch](../../../README.it.md) / [Modelli classici](../README.it.md)
+[ML Engineer from scratch](../../../README.it.md) / [Machine learning classico](../README.it.md)
 
-# Regressione lineare, sul serio
+# Regressione lineare fatta bene
 
-Il modello più semplice, la regolarizzazione e l'arte di leggere i residui.
+Il modello più semplice, la regolarizzazione e cosa si impara guardando i residui.
 
 [English](README.md) · Italiano &nbsp;|&nbsp; 65 min &nbsp;|&nbsp; [Codice](lesson.py) &nbsp;|&nbsp; [Apri in Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/02-classic-models/05-linear-regression/lesson.ipynb) &nbsp;|&nbsp; [Leggila sul sito](https://futureintelligence.space/academy/paths/ml-engineer/linear-regression)
 
-## Perché ti serve
+## A cosa serve
 
-È il primo modello da provare e spesso l'ultimo di cui hai bisogno. Si addestra in un istante, si spiega a chiunque e ti dà un punto di riferimento: se una rete da un milione di parametri lo batte dell'1%, sai quanto vale davvero quella complessità.
+È il primo modello da provare e spesso anche l'ultimo di cui hai bisogno. Si addestra in un istante, lo spieghi a chiunque e ti dà una baseline: se una rete da un milione di parametri lo batte dell'1%, sai quanto vale davvero tutta quella complessità.
 
 ## Come funziona
 
-La previsione è una somma pesata: `ŷ = Xw + b`. Si cercano i pesi che minimizzano l'errore quadratico medio. Esiste una soluzione esatta, i *minimi quadrati*, che geometricamente è la proiezione dei dati sullo spazio delle feature.
+La predizione è una somma pesata: `ŷ = Xw + b`. Si cercano i pesi che rendono minimo l'errore quadratico medio. Una soluzione esatta esiste, sono i *minimi quadrati*, e dal punto di vista geometrico è la proiezione dei dati sullo spazio delle feature.
 
-La **regolarizzazione** aggiunge un costo ai pesi grandi. Ridge penalizza i quadrati e rende stabile la soluzione, lasso penalizza i valori assoluti e azzera ciò che non serve.
+La **regolarizzazione** aggiunge una penalità ai pesi grandi. Ridge penalizza i quadrati e rende stabile la soluzione, lasso penalizza i valori assoluti e azzera quello che non serve.
 
-I **residui** (`y - ŷ`) sono la parte più istruttiva: se contengono una forma, il modello ha perso qualcosa. Una curva indica una relazione non lineare, un ventaglio un errore che cresce con il valore.
+I **residui** (`y - ŷ`) sono la parte da cui si impara di più: se hanno una forma riconoscibile, al modello è sfuggito qualcosa. Una curva fa pensare a una relazione non lineare, un ventaglio a un errore che cresce insieme al valore.
 
-## Costruiscilo
+## Scriviamo il codice
 
-Due feature quasi uguali rendono assurdi i pesi dei minimi quadrati. Ridge li rende di nuovo leggibili, e i residui rivelano un termine mancante: è quello a dimezzare l'errore.
+Con due feature quasi uguali i pesi dei minimi quadrati diventano assurdi. Ridge li riporta a valori sensati, e guardando i residui si scopre un termine mancante: è proprio quello che dimezza l'errore.
 
 ```python
 import numpy as np
@@ -57,7 +57,7 @@ f2, _ = fit(X2[tr], price[tr], 1.0)
 print("with the square term:", rmse(f2, X2).round(1))
 ```
 
-Eseguilo: `python learn.py run 5`. Sulla CPU di un portatile stampa (i tempi cambiano):
+Per eseguirlo: `python learn.py run 5`. Su un portatile, senza GPU, l'output è questo (i tempi possono cambiare):
 
 ```text
 ridge=0.0: weights [ 383.2 -310.2   -2.8]  test error 18.0
@@ -71,55 +71,55 @@ with the square term: 9.7
 
 ## In produzione
 
-Tieni sempre due riferimenti nel tuo report: la media (o l'ultimo valore, per le serie temporali) e la regressione lineare. Per grandezze che crescono in proporzione, come i prezzi, prova a prevedere il logaritmo. Se devi comunicare incertezza, la regressione quantile stima direttamente "nel 90% dei casi sarà sotto X".
+Nei tuoi report inserisci sempre due baseline: la media (o l'ultimo valore, se lavori con serie temporali) e la regressione lineare. Per grandezze che crescono in proporzione, come i prezzi, prova a predire il logaritmo. Se devi comunicare l'incertezza, con la quantile regression puoi stimare direttamente frasi del tipo "nel 90% dei casi sarà sotto X".
 
-## Dove si rompe
+## Errori tipici
 
-- **Coefficienti letti come cause.** Gli ombrelli non provocano la pioggia. Con feature correlate anche il segno può ingannare.
-- **Estrapolare.** Fuori dall'intervallo visto in addestramento la retta prosegue all'infinito, la realtà no.
-- **Outlier.** L'errore al quadrato dà a un singolo valore assurdo il potere di spostare tutto. Prova la loss di Huber.
+- **Scambiare i coefficienti per cause.** Gli ombrelli non fanno piovere. E se le feature sono correlate, anche il segno può ingannare.
+- **Estrapolare.** Fuori dall'intervallo visto nel training la retta prosegue all'infinito, la realtà no.
+- **Outlier.** Con l'errore al quadrato basta un solo valore assurdo per spostare tutto. Prova la Huber loss.
 
-## Esercizio: Scegliere ridge gratis
+## Esercizio: Scegliere la penalità di ridge con un solo training
 
-La validazione leave-one-out sembra richiedere `n` modelli. Per ridge ne basta uno: ogni errore escluso è il residuo normale diviso per `1 - h`, dove `h` dice quanto un punto tira la retta verso di sé. Usala per scegliere la penalità.
+La validazione leave-one-out sembra richiedere `n` modelli diversi, ma con ridge ne basta uno. L'errore su ogni punto escluso è il suo residuo normale diviso per `1 - h`, dove `h` indica quanto quel punto attira la retta verso di sé. Usa questa formula per scegliere la penalità.
 
-Completa [`exercise.py`](exercise.py), poi esegui dalla cartella principale del repository:
+Completa [`exercise.py`](exercise.py), poi lancia questo comando dalla cartella principale della repo:
 
 ```bash
 python learn.py check 5
 ```
 
-Sei bloccato? Leggi [`test_exercise.py`](test_exercise.py): mostra cosa deve fare ogni funzione. Quando hai finito, confronta con [`solution.py`](solution.py).
+Se ti blocchi, leggi [`test_exercise.py`](test_exercise.py): dai test si capisce che cosa deve fare ogni funzione. Quando hai finito, confronta il tuo codice con [`solution.py`](solution.py).
 
-## Prova tu
+## Tocca a te
 
-Su un dataset immobiliare pubblico costruisci un modello lineare guidato solo dai residui: ogni feature aggiunta deve nascere da un grafico. **È fatto quando** superi di almeno il 20% la versione iniziale e puoi raccontare ogni passaggio.
+Prendi un dataset immobiliare pubblico e costruisci un modello lineare facendoti guidare solo dai residui: ogni feature che aggiungi deve nascere da un grafico. **Hai finito quando** migliori la versione iniziale di almeno il 20% e sai spiegare ogni passaggio.
 
-## Controlla di aver capito
+## Mettiti alla prova
 
-**1. Due feature quasi identiche producono coefficienti enormi e di segno opposto. Rimedio?**
+**1. Due feature quasi identiche producono coefficienti enormi e di segno opposto. Come rimedi?**
 
-- **A.** Regolarizzazione ridge o rimuoverne una
-- **B.** Più epoche
-- **C.** Una rete più profonda
+- **A.** Con la regolarizzazione ridge, oppure eliminandone una
+- **B.** Aumentando le epoche
+- **C.** Con una rete più profonda
 
 <details>
 <summary>Risposta</summary>
 
-**A.** I dati non sanno come dividere il merito: ridge preferisce la soluzione piccola.
+**A.** I dati non permettono di capire quale delle due conti: ridge sceglie la soluzione con i pesi più piccoli.
 
 </details>
 
-**2. Lasso si distingue da ridge perché…**
+**2. In che cosa lasso è diverso da ridge?**
 
-- **A.** è sempre più accurata
-- **B.** porta alcuni coefficienti esattamente a zero
-- **C.** non richiede scalatura
+- **A.** È sempre più accurato
+- **B.** Porta alcuni coefficienti esattamente a zero
+- **C.** Non richiede di scalare i dati
 
 <details>
 <summary>Risposta</summary>
 
-**B.** La penalità in valore assoluto seleziona le feature.
+**B.** La penalità sul valore assoluto seleziona le feature.
 
 </details>
 
@@ -130,4 +130,4 @@ Su un dataset immobiliare pubblico costruisci un modello lineare guidato solo da
 
 ---
 
-[← 4. Gradienti e autodiff da zero](../../01-hands-on-maths/04-gradients-autodiff/README.it.md) &nbsp;·&nbsp; [6. Regressione logistica e soglie di decisione →](../06-logistic-regression/README.it.md)
+[← 4. Gradienti e autodiff da zero](../../01-hands-on-maths/04-gradients-autodiff/README.it.md) &nbsp;·&nbsp; [6. Regressione logistica e scelta della soglia →](../06-logistic-regression/README.it.md)

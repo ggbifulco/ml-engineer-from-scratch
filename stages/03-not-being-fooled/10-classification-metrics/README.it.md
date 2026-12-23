@@ -1,30 +1,30 @@
-[ML Engineer from scratch](../../../README.it.md) / [Non farsi ingannare](../README.it.md)
+[ML Engineer from scratch](../../../README.it.md) / [Valutare bene un modello](../README.it.md)
 
-# Metriche che rispondono alla domanda giusta
+# Scegliere la metrica giusta
 
-Precision, recall, ROC e PR: scegliere il numero prima del modello.
+Precision, recall, ROC e PR: la metrica si decide prima del modello.
 
 [English](README.md) · Italiano &nbsp;|&nbsp; 60 min &nbsp;|&nbsp; [Codice](lesson.py) &nbsp;|&nbsp; [Apri in Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/03-not-being-fooled/10-classification-metrics/lesson.ipynb) &nbsp;|&nbsp; [Leggila sul sito](https://futureintelligence.space/academy/paths/ml-engineer/classification-metrics)
 
-## Perché ti serve
+## A cosa serve
 
-Ottimizzi ciò che misuri. Una metrica scelta per abitudine porta il team a migliorare per mesi un numero che all'azienda non interessa. Scegliere la metrica è una conversazione con chi userà il modello, e va fatta prima di addestrare.
+Si ottimizza quello che si misura. Se scegli la metrica per abitudine, il team può passare mesi a migliorare un numero che all'azienda non interessa. La metrica va scelta parlando con chi userà il modello, e va fatto prima del training.
 
 ## Come funziona
 
-Tutto nasce da quattro conteggi: veri e falsi positivi, veri e falsi negativi.
+Tutto parte da quattro conteggi: veri e falsi positivi, veri e falsi negativi.
 
-- **Precision**: tra i segnalati, quanti sono veri? Conta quando ogni allarme costa lavoro.
-- **Recall**: tra i veri, quanti ho trovato? Conta quando perderne uno è grave.
-- **F1**: media armonica delle due, utile solo se pesano davvero uguale.
-- **ROC AUC**: probabilità che un positivo riceva un punteggio più alto di un negativo. Non dipende dalla prevalenza, e con classi rare può sembrare ottima mentre la precision è pessima.
-- **Average precision** (area PR): segue la prevalenza ed è più onesta sulle classi rare.
+- **Precision**: tra i casi segnalati, quanti sono veri? Conta quando ogni segnalazione richiede lavoro.
+- **Recall**: tra i casi veri, quanti ne ho trovati? Conta quando perderne uno è grave.
+- **F1**: la media armonica delle due, utile solo se per te hanno davvero lo stesso peso.
+- **ROC AUC**: la probabilità che un positivo riceva un punteggio più alto di un negativo. Non dipende da quanto è rara la classe, quindi può sembrare ottima anche quando la precision è pessima.
+- **Average precision** (area sotto la curva PR): tiene conto della rarità ed è più onesta sulle classi rare.
 
-Affianca sempre una **metrica guardiano**: il risultato peggiore tra i sottogruppi importanti.
+Alla metrica principale affianca sempre una **metrica di controllo**: il risultato peggiore tra i sottogruppi importanti.
 
-## Costruiscilo
+## Scriviamo il codice
 
-Lo stesso identico modello valutato con positivi al 50% e all'1%: ROC AUC non si muove, la precision crolla.
+Valutiamo lo stesso identico modello con i positivi al 50% e poi all'1%: la ROC AUC non si muove, la precision crolla.
 
 ```python
 import numpy as np
@@ -60,7 +60,7 @@ s[group & (y == 1)] -= 2                                 # the model is blind on
 print("recall overall %.2f, on the small group %.2f" % (at_threshold(y, s, 1.0)[1], at_threshold(y[group], s[group], 1.0)[1]))
 ```
 
-Eseguilo: `python learn.py run 10`. Sulla CPU di un portatile stampa (i tempi cambiano):
+Per eseguirlo: `python learn.py run 10`. Su un portatile, senza GPU, l'output è questo (i tempi possono cambiare):
 
 ```text
 positives  50%: ROC AUC 0.920  AP 0.921  precision 0.84  recall 0.84  accuracy of 'always no' 49.9%
@@ -70,55 +70,55 @@ recall overall 0.76, on the small group 0.21
 
 ## In produzione
 
-Scrivi la scheda della metrica prima di iniziare: quale decisione guida, quale valore rende il modello utile, qual è il risultato del processo attuale senza modello. Riporta sempre un intervallo di incertezza e la dimensione di ogni sottogruppo. In produzione la prevalenza cambia: ricalcola la precision sui dati recenti, non fidarti di quella del notebook.
+Prima di iniziare metti per iscritto quale decisione guiderà la metrica, da quale valore il modello diventa utile e che risultati dà oggi il processo senza modello. Riporta sempre un intervallo di confidenza e la dimensione di ogni sottogruppo. In produzione la percentuale di positivi cambia: ricalcola la precision su dati recenti e non fidarti di quella del notebook.
 
-## Dove si rompe
+## Errori tipici
 
-- **Media macro e micro confuse.** Con classi sbilanciate raccontano due storie diverse: dichiara quale usi.
-- **Confrontare modelli a soglia 0,5.** Magari uno è solo meno calibrato. Confronta le curve o fissa il recall.
-- **Etichette imperfette.** Se gli annotatori concordano al 92%, un modello al 97% sta imparando le loro manie.
+- **Confondere media macro e micro.** Con classi sbilanciate raccontano due storie diverse: specifica sempre quale stai usando.
+- **Confrontare i modelli con la soglia a 0,5.** Magari uno dei due è soltanto calibrato peggio. Confronta le curve, oppure fissa la recall.
+- **Etichette imperfette.** Se gli annotatori sono d'accordo tra loro nel 92% dei casi, un modello al 97% sta imparando le loro abitudini.
 
-## Esercizio: Metriche con la barra d'errore
+## Esercizio: Metriche con intervallo di confidenza
 
-"Voglio il 90% di precision" è il modo in cui si formulano davvero i requisiti. Restituisci il recall ottenibile a quella precision e la soglia da usare, gestisci bene i punteggi uguali, poi aggiungi un intervallo bootstrap a qualunque metrica.
+Nella realtà i requisiti suonano così: "Voglio una precision del 90%". Calcola la recall che si può ottenere con quella precision e la soglia da usare, gestendo correttamente i punteggi uguali. Poi aggiungi un intervallo di confidenza bootstrap che funzioni con qualsiasi metrica.
 
-Completa [`exercise.py`](exercise.py), poi esegui dalla cartella principale del repository:
+Completa [`exercise.py`](exercise.py), poi lancia questo comando dalla cartella principale della repo:
 
 ```bash
 python learn.py check 10
 ```
 
-Sei bloccato? Leggi [`test_exercise.py`](test_exercise.py): mostra cosa deve fare ogni funzione. Quando hai finito, confronta con [`solution.py`](solution.py).
+Se ti blocchi, leggi [`test_exercise.py`](test_exercise.py): dai test si capisce che cosa deve fare ogni funzione. Quando hai finito, confronta il tuo codice con [`solution.py`](solution.py).
 
-## Prova tu
+## Tocca a te
 
-Per tre prodotti che conosci (antispam, diagnosi, raccomandazioni) scegli metrica principale e guardiano. **È fatto quando** per ciascuno sai descrivere un modello che migliora la metrica e peggiora il prodotto, e come te ne accorgeresti.
+Per tre prodotti che conosci (antispam, diagnosi, raccomandazioni) scegli una metrica principale e una di controllo. **Hai finito quando** per ognuno sai descrivere un modello che migliora la metrica ma peggiora il prodotto, e come te ne accorgeresti.
 
-## Controlla di aver capito
+## Mettiti alla prova
 
-**1. Frodi allo 0,1%. Un modello ha il 99,9% di accuratezza. È buono?**
+**1. Le frodi sono lo 0,1% dei casi e un modello ha il 99,9% di accuracy. È un buon modello?**
 
 - **A.** Sì, eccellente
-- **B.** Non si può dire: dire sempre 'no' dà lo stesso numero
-- **C.** Sì, se il test è grande
+- **B.** Non si può dire: rispondendo sempre 'no' si ottiene lo stesso numero
+- **C.** Sì, se il test set è grande
 
 <details>
 <summary>Risposta</summary>
 
-**B.** L'accuratezza va sempre confrontata con quella della risposta banale.
+**B.** L'accuracy va sempre confrontata con quella della risposta più banale.
 
 </details>
 
 **2. Il team può controllare 100 casi al giorno. Quale metrica conta?**
 
-- **A.** Precision sui primi 100
-- **B.** ROC AUC
-- **C.** Accuratezza
+- **A.** La precision sui primi 100
+- **B.** La ROC AUC
+- **C.** L'accuracy
 
 <details>
 <summary>Risposta</summary>
 
-**A.** Solo quei 100 diventano lavoro: conta quanti sono veri.
+**A.** Solo quei 100 casi diventano lavoro, quindi conta quanti sono veri.
 
 </details>
 
@@ -129,4 +129,4 @@ Per tre prodotti che conosci (antispam, diagnosi, raccomandazioni) scegli metric
 
 ---
 
-[← 9. Dividere i dati e fermare il leakage](../09-data-splits-leakage/README.it.md) &nbsp;·&nbsp; [11. Classi rare e probabilità oneste →](../11-calibration-imbalance/README.it.md)
+[← 9. Dividere i dati ed evitare il leakage](../09-data-splits-leakage/README.it.md) &nbsp;·&nbsp; [11. Classi sbilanciate e calibrazione →](../11-calibration-imbalance/README.it.md)

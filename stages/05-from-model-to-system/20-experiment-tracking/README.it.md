@@ -1,26 +1,26 @@
-[ML Engineer from scratch](../../../README.it.md) / [Dal modello al sistema](../README.it.md)
+[ML Engineer from scratch](../../../README.it.md) / [Dal modello alla produzione](../README.it.md)
 
-# Esperimenti che si possono difendere
+# Experiment tracking e confronti affidabili
 
-Tracciamento, ricerca di iperparametri e confronti con incertezza.
+Tracciare le prove, cercare gli iperparametri e confrontare i modelli tenendo conto dell'incertezza.
 
 [English](README.md) · Italiano &nbsp;|&nbsp; 55 min &nbsp;|&nbsp; [Codice](lesson.py) &nbsp;|&nbsp; [Apri in Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/05-from-model-to-system/20-experiment-tracking/lesson.ipynb) &nbsp;|&nbsp; [Leggila sul sito](https://futureintelligence.space/academy/paths/ml-engineer/experiment-tracking)
 
-## Perché ti serve
+## A cosa serve
 
-"Quale versione avevamo messo in produzione, e con quali dati?" Se la risposta sta in un file chiamato `modello_finale_v3_ok`, il team ha un problema di metodo. Tracciare costa tre righe, e risparmia la settimana passata a ricostruire un risultato che nessuno riesce a ripetere.
+"Che versione abbiamo messo in produzione, e con quali dati?" Se la risposta è in un file che si chiama `modello_finale_v3_ok`, il team ha un problema di metodo. Tracciare gli esperimenti costa tre righe di codice e ti evita di passare una settimana a ricostruire un risultato che nessuno riesce a riprodurre.
 
 ## Come funziona
 
-Per ogni prova registra: ipotesi, versione del codice, impronta dei dati, parametri, seme, metriche, artefatti. L'**ipotesi** è la voce che tutti saltano e la più utile: "mi aspetto che X migliori Y perché Z".
+Per ogni esperimento registra ipotesi, versione del codice, hash dei dati, parametri, seed, metriche e artefatti. L'**ipotesi** è la voce che saltano tutti, eppure è la più utile: "mi aspetto che X migliori Y perché Z".
 
-Per cercare iperparametri: ricerca casuale su scala logaritmica, poi restringi. Fissa in anticipo il numero di prove.
+Per gli iperparametri usa la random search su scala logaritmica e poi restringi l'intervallo. Decidi in anticipo quante prove fare.
 
-Per confrontare due modelli non basta un numero ciascuno. Cambia il seme, usa le stesse divisioni per entrambi e guarda la **differenza appaiata**: gran parte del rumore è comune e si cancella.
+Per confrontare due modelli non basta un numero ciascuno. Cambia il seed, usa gli stessi split per entrambi e guarda la **differenza su ogni split**: gran parte del rumore è in comune e si cancella.
 
-## Costruiscilo
+## Scriviamo il codice
 
-Un tracker in SQLite, il confronto appaiato, e la dimostrazione di quanto inganna scegliere il migliore tra molti.
+Costruiamo un tracker in SQLite, facciamo un confronto a coppie e vediamo quanto inganna scegliere il migliore tra tanti.
 
 ```python
 import json, sqlite3, subprocess
@@ -63,7 +63,7 @@ val = rng.binomial(300, 0.8, 200) / 300
 print(f"best of 200 on validation: {val.max():.1%}   its true accuracy: 80.0%")
 ```
 
-Eseguilo: `python learn.py run 20`. Sulla CPU di un portatile stampa (i tempi cambiano):
+Per eseguirlo: `python learn.py run 20`. Su un portatile, senza GPU, l'output è questo (i tempi possono cambiare):
 
 ```text
 linear 0.803  forest 0.844
@@ -74,50 +74,50 @@ best of 200 on validation: 87.7%   its true accuracy: 80.0%
 
 ## In produzione
 
-MLflow, Weights & Biases o simili ti danno interfaccia, artefatti e registro dei modelli. Il registro è il pezzo decisivo: collega "versione 14 in produzione" alla prova che l'ha generata. Per le ricerche costose usa Optuna, che interrompe presto le prove poco promettenti. Conserva anche i fallimenti: evitano a qualcuno di rifarli.
+MLflow, Weights & Biases e strumenti simili ti danno interfaccia, artefatti e model registry. Il registry è la parte decisiva, perché collega la "versione 14 in produzione" all'esperimento che l'ha generata. Per le ricerche costose usa Optuna, che interrompe presto le prove poco promettenti. Conserva anche i tentativi falliti: eviteranno a qualcun altro di rifarli.
 
-## Dove si rompe
+## Errori tipici
 
-- **Seme scelto perché dava il risultato migliore.** È un iperparametro che non generalizza.
-- **Base di partenza trascurata.** Cento prove per il tuo metodo e i parametri predefiniti per l'altro non sono un confronto.
-- **Modifiche non salvate nel codice.** La versione registrata non corrisponde a ciò che è stato eseguito. Registra anche se il repository era pulito.
+- **Scegliere il seed che dà il risultato migliore.** È come ottimizzare un iperparametro che non generalizza.
+- **Baseline trascurata.** Cento prove per il tuo metodo e i parametri di default per l'altro non sono un confronto.
+- **Modifiche non committate.** La versione registrata non corrisponde al codice eseguito. Registra anche se il repository era pulito.
 
 ## Esercizio: B è davvero meglio di A?
 
-Due esecuzioni con semi diversi possono differire più di due modelli. Confrontali sulle **stesse** divisioni, verifica le differenze appaiate invertendo i segni a caso, e riassumi il verdetto in una frase onesta.
+Due run dello stesso modello con seed diversi possono differire più di due modelli diversi. Confronta A e B sugli **stessi** split, verifica le differenze invertendo i segni a caso e riassumi il risultato in una frase onesta.
 
-Completa [`exercise.py`](exercise.py), poi esegui dalla cartella principale del repository:
+Completa [`exercise.py`](exercise.py), poi lancia questo comando dalla cartella principale della repo:
 
 ```bash
 python learn.py check 20
 ```
 
-Sei bloccato? Leggi [`test_exercise.py`](test_exercise.py): mostra cosa deve fare ogni funzione. Quando hai finito, confronta con [`solution.py`](solution.py).
+Se ti blocchi, leggi [`test_exercise.py`](test_exercise.py): dai test si capisce che cosa deve fare ogni funzione. Quando hai finito, confronta il tuo codice con [`solution.py`](solution.py).
 
-## Prova tu
+## Tocca a te
 
-Riprendi due modelli che credi di aver confrontato bene e rifai il confronto con otto divisioni appaiate. **È fatto quando** puoi scrivere una frase di conclusione con intervallo, anche se è "non distinguibili".
+Riprendi due modelli che credi di aver confrontato bene e rifai il confronto con otto split in comune. **Hai finito quando** puoi scrivere una conclusione con il suo intervallo di confidenza, anche se è "non si distinguono".
 
-## Controlla di aver capito
+## Mettiti alla prova
 
-**1. Hai provato 200 configurazioni e la migliore batte la base di 0,4 punti in validazione. In test probabilmente…**
+**1. Hai provato 200 configurazioni e la migliore supera la baseline di 0,4 punti in validation. Sul test set probabilmente…**
 
-- **A.** guadagnerà di meno
-- **B.** guadagnerà uguale
-- **C.** guadagnerà di più
+- **A.** il vantaggio sarà minore
+- **B.** il vantaggio sarà lo stesso
+- **C.** il vantaggio sarà maggiore
 
 <details>
 <summary>Risposta</summary>
 
-**A.** Scegliendo il massimo di molti numeri rumorosi hai scelto anche la fortuna.
+**A.** Scegliendo il massimo tra tanti numeri rumorosi, hai scelto anche la fortuna.
 
 </details>
 
-**2. Perché la ricerca casuale batte spesso la griglia?**
+**2. Perché la random search batte spesso la grid search?**
 
-- **A.** È deterministica
-- **B.** Usa meno memoria
-- **C.** Prova più valori diversi per i pochi parametri che contano
+- **A.** Perché è deterministica
+- **B.** Perché usa meno memoria
+- **C.** Perché prova più valori diversi dei pochi parametri che contano
 
 <details>
 <summary>Risposta</summary>
@@ -134,4 +134,4 @@ Riprendi due modelli che credi di aver confrontato bene e rifai il confronto con
 
 ---
 
-[← 19. Dal notebook alla pipeline](../19-ml-pipelines/README.it.md) &nbsp;·&nbsp; [21. Mettere un modello dietro un'API →](../21-model-serving/README.it.md)
+[← 19. Dal notebook alla pipeline](../19-ml-pipelines/README.it.md) &nbsp;·&nbsp; [21. Esporre un modello con un'API →](../21-model-serving/README.it.md)

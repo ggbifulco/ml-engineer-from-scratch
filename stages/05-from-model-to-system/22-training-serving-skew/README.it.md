@@ -1,28 +1,28 @@
-[ML Engineer from scratch](../../../README.it.md) / [Dal modello al sistema](../README.it.md)
+[ML Engineer from scratch](../../../README.it.md) / [Dal modello alla produzione](../README.it.md)
 
-# Lo scarto tra training e produzione
+# Training-serving skew: quando offline e produzione non coincidono
 
-Una sola definizione per ogni feature, calcolata al momento giusto.
+Una sola definizione per ogni feature, calcolata con i dati disponibili in quel momento.
 
 [English](README.md) · Italiano &nbsp;|&nbsp; 60 min &nbsp;|&nbsp; [Codice](lesson.py) &nbsp;|&nbsp; [Apri in Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/05-from-model-to-system/22-training-serving-skew/lesson.ipynb) &nbsp;|&nbsp; [Leggila sul sito](https://futureintelligence.space/academy/paths/ml-engineer/training-serving-skew)
 
-## Perché ti serve
+## A cosa serve
 
-Il modello va benissimo offline e male in produzione, senza un solo errore nei log. Molto spesso la causa è banale: la stessa feature calcolata in due modi. In SQL per l'addestramento, in un altro linguaggio per il servizio, con un arrotondamento o un fuso orario diverso.
+Il modello va benissimo offline e male in produzione, senza neanche un errore nei log. Molto spesso la causa è banale: la stessa feature è calcolata in due modi diversi, per esempio in SQL per il training e in un altro linguaggio per il servizio, con un arrotondamento o un fuso orario che non coincide.
 
 ## Come funziona
 
 Le differenze nascono in tre punti:
 
-- **Codice**: due implementazioni della stessa formula. Rimedio: una funzione sola, usata in entrambi i posti.
-- **Tempo**: in addestramento usi il valore di oggi per un evento di marzo. Rimedio: join *as-of*, che prende l'ultimo valore noto prima dell'evento.
-- **Freschezza**: in training l'aggregato è esatto, in produzione è aggiornato una volta a notte. Rimedio: simula lo stesso ritardo in addestramento.
+- **Codice**: ci sono due implementazioni della stessa formula. La soluzione è una funzione sola, usata da entrambe le parti.
+- **Tempo**: nel training usi il valore di oggi per un evento di marzo. La soluzione è un join *point-in-time*, che prende l'ultimo valore noto prima dell'evento.
+- **Aggiornamento**: nel training l'aggregato è esatto, in produzione viene aggiornato una volta a notte. La soluzione è simulare lo stesso ritardo anche nel training.
 
-La verifica definitiva è il **confronto diretto**: registra le feature usate in produzione, ricalcolale offline per le stesse richieste, conta le differenze.
+La verifica definitiva è il **confronto diretto**: registri le feature usate in produzione, le ricalcoli offline per le stesse richieste e conti le differenze.
 
-## Costruiscilo
+## Scriviamo il codice
 
-Un join sbagliato e uno corretto nel tempo, poi un controllo automatico che scopre un'implementazione divergente.
+Mettiamo a confronto un join sbagliato e uno point-in-time, poi scriviamo un controllo automatico che scopre quando le due implementazioni danno risultati diversi.
 
 ```python
 import numpy as np, pandas as pd
@@ -61,7 +61,7 @@ print("shared function:", parity(spend_ratio, spend_ratio))
 print("rewritten one  :", parity(spend_ratio, reimplemented))
 ```
 
-Eseguilo: `python learn.py run 22`. Sulla CPU di un portatile stampa (i tempi cambiano):
+Per eseguirlo: `python learn.py run 22`. Su un portatile, senza GPU, l'output è questo (i tempi possono cambiare):
 
 ```text
 latest value (leaks the future): [50, 90, 90, 50]
@@ -72,42 +72,42 @@ rewritten one  : 100.0% mismatched, e.g. input (73.37240269810208, None) -> offl
 
 ## In produzione
 
-Salva le feature **insieme alla previsione**: nel tempo diventano il miglior dataset di addestramento possibile, perché sono esattamente ciò che il modello ha visto. Fai girare il controllo di parità ogni giorno su un campione e avvisa oltre l'1% di differenze. Un feature store risolve gli stessi problemi per molti team, al prezzo di un sistema in più da gestire.
+Salva le feature **insieme alla predizione**: con il tempo diventeranno il miglior training set possibile, perché sono esattamente ciò che il modello ha visto. Ogni giorno confronta un campione delle feature offline e online, e fai partire un alert se le differenze superano l'1%. Un feature store risolve gli stessi problemi per molti team, ma è un sistema in più da gestire.
 
-## Dove si rompe
+## Errori tipici
 
-- **Data dell'evento e data di disponibilità confuse.** Un bonifico del 3 marzo caricato il 5 non era noto il 4.
-- **Mancanti trattati diversamente.** `NaN` offline, `0` online: per il modello sono due mondi.
-- **Il modello cambia i propri dati.** Se blocchi le transazioni sospette non saprai mai se lo erano. Lascia passare una piccola quota casuale, dove il rischio lo consente.
+- **Confondere la data dell'evento con quella in cui il dato è disponibile.** Un bonifico del 3 marzo caricato il 5, il giorno 4 non lo conosceva nessuno.
+- **Valori mancanti gestiti in modo diverso.** `NaN` offline e `0` online: per il modello sono due cose completamente diverse.
+- **Il modello influenza i propri dati.** Se blocchi le transazioni sospette, non saprai mai se lo erano davvero. Dove il rischio lo consente, lasciane passare una piccola quota casuale.
 
-## Esercizio: Un controllo di parità che si spiega
+## Esercizio: Differenze tra offline e online, con la causa
 
-"Il 2% delle righe differisce" non dice a nessuno cosa correggere. Confronta le feature offline e online e indica la **causa** probabile di ogni differenza: valori mancanti gestiti diversamente, unità sbagliata, arrotondamento.
+"Il 2% delle righe è diverso" non fa capire a nessuno che cosa correggere. Confronta le feature offline con quelle online e indica la **causa** probabile di ogni differenza: valori mancanti gestiti in modo diverso, unità di misura sbagliata, arrotondamento.
 
-Completa [`exercise.py`](exercise.py), poi esegui dalla cartella principale del repository:
+Completa [`exercise.py`](exercise.py), poi lancia questo comando dalla cartella principale della repo:
 
 ```bash
 python learn.py check 22
 ```
 
-Sei bloccato? Leggi [`test_exercise.py`](test_exercise.py): mostra cosa deve fare ogni funzione. Quando hai finito, confronta con [`solution.py`](solution.py).
+Se ti blocchi, leggi [`test_exercise.py`](test_exercise.py): dai test si capisce che cosa deve fare ogni funzione. Quando hai finito, confronta il tuo codice con [`solution.py`](solution.py).
 
-## Prova tu
+## Tocca a te
 
-Per un modello esistente scrivi il controllo di parità su cinque feature. **È fatto quando** hai trovato una differenza e l'hai corretta, oppure hai una settimana di confronti sotto lo 0,1%.
+Per un modello esistente scrivi un controllo che confronti cinque feature tra offline e online. **Hai finito quando** hai trovato e corretto una differenza, oppure hai una settimana di confronti sotto lo 0,1%.
 
-## Controlla di aver capito
+## Mettiti alla prova
 
-**1. Cos'è un join corretto nel tempo?**
+**1. Che cos'è un join point-in-time?**
 
 - **A.** Un join tra tabelle dello stesso giorno
-- **B.** Un join che usa per ogni evento solo i valori noti in quel momento
+- **B.** Un join che per ogni evento usa solo i valori noti in quel momento
 - **C.** Un join eseguito in tempo reale
 
 <details>
 <summary>Risposta</summary>
 
-**B.** Altrimenti il training vede valori aggiornati dopo l'evento.
+**B.** Altrimenti nel training finiscono valori aggiornati dopo l'evento.
 
 </details>
 
@@ -115,12 +115,12 @@ Per un modello esistente scrivi il controllo di parità su cinque feature. **È 
 
 - **A.** Sì, sempre
 - **B.** Solo con il deep learning
-- **C.** No: spesso basta una funzione condivisa e una tabella
+- **C.** No: spesso bastano una funzione condivisa e una tabella
 
 <details>
 <summary>Risposta</summary>
 
-**C.** Conviene quando molti modelli e team riusano le stesse feature in tempo reale.
+**C.** Conviene quando tanti modelli e team usano le stesse feature in tempo reale.
 
 </details>
 
@@ -131,4 +131,4 @@ Per un modello esistente scrivi il controllo di parità su cinque feature. **È 
 
 ---
 
-[← 21. Mettere un modello dietro un'API](../21-model-serving/README.it.md) &nbsp;·&nbsp; [23. A/B test per modelli →](../../06-keeping-it-alive/23-ab-testing/README.it.md)
+[← 21. Esporre un modello con un'API](../21-model-serving/README.it.md) &nbsp;·&nbsp; [23. A/B test per i modelli →](../../06-keeping-it-alive/23-ab-testing/README.it.md)
