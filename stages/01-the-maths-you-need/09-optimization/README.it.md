@@ -537,4 +537,4 @@ Se ti blocchi, leggi [`test_exercise.py`](test_exercise.py): dai test si capisce
 
 ---
 
-[← 8. Backpropagation e autograd da zero](../08-gradients-autodiff/README.it.md) &nbsp;·&nbsp; [10. I modi di imparare: la mappa del machine learning →](../../02-classic-machine-learning/10-learning-types/README.it.md)
+[← 8. Backpropagation e autograd da zero](../08-gradients-autodiff/README.it.md) &nbsp;·&nbsp; [10. Git, ambienti e test: lavorare senza paura di rompere tutto →](../10-git-testing/README.it.md)

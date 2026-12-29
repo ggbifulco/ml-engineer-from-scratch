@@ -2,7 +2,7 @@
 
 # Modulo 1: La matematica che serve
 
-La matematica alla base di quasi tutti gli algoritmi, spiegata da zero: vettori e matrici, funzioni, derivate, probabilità, statistica, ottimizzazione.
+*Livello: Fondamenta.* La matematica alla base di quasi tutti gli algoritmi, spiegata da zero: vettori e matrici, funzioni, derivate, probabilità, statistica, ottimizzazione. Poi Git e i test, che ti serviranno in ogni progetto.
 
 [English](README.md) · Italiano
 
@@ -17,6 +17,7 @@ La matematica alla base di quasi tutti gli algoritmi, spiegata da zero: vettori 
 - **7. [Entropia e cross-entropy: misurare la sorpresa](07-entropy-cross-entropy/README.it.md)** (130 min): Quanto ci sorprende un evento, quanto è incerta una situazione e quanto costa fare previsioni sbagliate. Da qui nasce la loss usata per addestrare quasi tutti i modelli.
 - **8. [Backpropagation e autograd da zero](08-gradients-autodiff/README.it.md)** (170 min): Costruisci in cento righe il motore che calcola i gradienti da solo, lo stesso che sta dentro PyTorch, e lo usi per addestrare la tua prima piccola rete.
 - **9. [Ottimizzazione: dal gradient descent ad Adam](09-optimization/README.it.md)** (150 min): Sai calcolare il gradiente. Ora impari a usarlo bene: quanto deve essere lungo il passo, perché si usano pochi esempi alla volta e che cosa fa Adam, il metodo più usato per addestrare i modelli.
+- **10. [Git, ambienti e test: lavorare senza paura di rompere tutto](10-git-testing/README.it.md)** (150 min): Gli attrezzi che ogni progetto dà per scontati. Scopri come Git riconosce i file, risolvi un conflitto, scrivi i primi test e trovi in 6 controlli il commit che ha rotto tutto, su 60.
 
 ## Progetto: Comprimere immagini e filtrare lo spam
 

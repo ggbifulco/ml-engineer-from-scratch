@@ -537,4 +537,4 @@ Stuck? Read [`test_exercise.py`](test_exercise.py): it shows what each function 
 
 ---
 
-[← 8. Backpropagation and autograd from scratch](../08-gradients-autodiff/README.md) &nbsp;·&nbsp; [10. The ways of learning: a map of machine learning →](../../02-classic-machine-learning/10-learning-types/README.md)
+[← 8. Backpropagation and autograd from scratch](../08-gradients-autodiff/README.md) &nbsp;·&nbsp; [10. Git, environments and tests: working without fear of breaking everything →](../10-git-testing/README.md)

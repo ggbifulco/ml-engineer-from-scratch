@@ -2,7 +2,7 @@
 
 # Stage 1: The maths you need
 
-The maths behind almost every algorithm, explained from scratch: vectors and matrices, functions, derivatives, probability, statistics, optimisation.
+*Level: Foundations.* The maths behind almost every algorithm, explained from scratch: vectors and matrices, functions, derivatives, probability, statistics, optimisation. Then Git and tests, which you will need in every project.
 
 English · [Italiano](README.it.md)
 
@@ -17,6 +17,7 @@ English · [Italiano](README.it.md)
 - **7. [Entropy and cross-entropy: measuring surprise](07-entropy-cross-entropy/README.md)** (130 min): How much an event surprises us, how uncertain a situation is, and what wrong predictions cost. This is where the loss used to train almost every model comes from.
 - **8. [Backpropagation and autograd from scratch](08-gradients-autodiff/README.md)** (170 min): Build in a hundred lines the engine that computes gradients on its own, the same one that sits inside PyTorch, and use it to train your first small network.
 - **9. [Optimisation: from gradient descent to Adam](09-optimization/README.md)** (150 min): You can compute the gradient. Now you learn to use it well: how long a step should be, why only a few examples are used at a time, and what Adam does, the most widely used way to train models.
+- **10. [Git, environments and tests: working without fear of breaking everything](10-git-testing/README.md)** (150 min): The tools every project takes for granted. You find out how Git recognises files, solve a conflict, write your first tests and find in 6 checks, out of 60 commits, the one that broke everything.
 
 ## Project: Image compressor and spam filter
 
