@@ -12,20 +12,20 @@
   <a href="README.md">English</a> · <b>Italiano</b> &nbsp;|&nbsp; <a href="https://futureintelligence.space/academy/paths/ml-engineer">Leggilo sul sito</a> &nbsp;|&nbsp; <a href="#programma">Programma</a>
 </p>
 
-Impari a scegliere il modello più semplice che risolve il problema, a non farti ingannare dalle metriche e a costruire tutto quello che serve per tenerlo in produzione: dati, deploy, esperimenti, monitoraggio.
+Impari a scegliere il modello più semplice che risolve il problema, a non farti ingannare dalle metriche e a costruire tutto quello che serve per tenerlo in produzione: dati, deploy, cloud, esperimenti, monitoraggio.
 
 - **Prima scrivi il codice, poi usi il framework.** Ogni tecnica parte da poche righe di Python leggibile. Solo dopo vedi come si fa in produzione.
-- **Ogni esercizio ha i suoi test.** Tu scrivi le funzioni, i test ti dicono se sono corrette. Per tutti e 27 gli esercizi c'è anche la soluzione.
+- **Ogni esercizio ha i suoi test.** Tu scrivi le funzioni, i test ti dicono se sono corrette. Per tutti e 51 gli esercizi c'è anche la soluzione.
 - **Non servono né GPU né API key.** Tutte le lezioni e tutti gli esercizi girano su un normale portatile.
 - **Si parla anche di quello che va storto.** Ogni lezione spiega gli errori più comuni nei progetti reali.
 
 <img src="assets/result.it.svg" alt="Il risultato di una lezione del corso" width="100%">
 
-<sub>Risultato reale della lezione 6, su pagamenti simulati. Il modello è sempre lo stesso: cambia solo la soglia oltre la quale decidi di intervenire.</sub>
+<sub>Risultato reale della lezione 12, su pagamenti simulati. Il modello è sempre lo stesso: cambia solo la soglia oltre la quale decidi di intervenire.</sub>
 
 ## Per iniziare
 
-Se vuoi provare senza installare niente, [apri la lezione 1 in Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/01-hands-on-maths/01-numpy-vectors/lesson.ipynb). Per lavorare sul tuo computer ti serve Python 3.11 o una versione successiva:
+Se vuoi provare senza installare niente, [apri la lezione 1 in Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/01-the-maths-you-need/01-numpy-vectors/lesson.ipynb). Per lavorare sul tuo computer ti serve Python 3.11 o una versione successiva:
 
 ```bash
 git clone https://github.com/ggbifulco/ml-engineer-from-scratch.git
@@ -39,7 +39,7 @@ python learn.py next
 ## Com'è fatta una lezione
 
 ```text
-stages/01-hands-on-maths/01-numpy-vectors/
+stages/01-the-maths-you-need/01-numpy-vectors/
 ├── README.it.md      a cosa serve, come funziona, errori tipici, quiz
 ├── lesson.py         il codice della lezione, pronto da eseguire
 ├── lesson.ipynb      la stessa lezione in formato notebook
@@ -58,94 +58,154 @@ stages/01-hands-on-maths/01-numpy-vectors/
 
 ## Programma
 
-<img src="assets/roadmap.it.svg" alt="I sei moduli del corso" width="100%">
+<img src="assets/roadmap.it.svg" alt="I 10 moduli del corso" width="100%">
 
-Il corso richiede circa 31 ore per le lezioni e 90 per i progetti. Prerequisiti: Python di base; un po' di SQL aiuta.
+Il corso richiede circa 122 ore per le lezioni e 140 per i progetti. Prerequisiti: Python di base.
 
 ### 1. La matematica che serve
 
-Quattro concetti matematici che stanno alla base di quasi tutti gli algoritmi.
+La matematica alla base di quasi tutti gli algoritmi, spiegata da zero: vettori e matrici, funzioni, derivate, probabilità, statistica, ottimizzazione.
 
 | | Lezione | Di che cosa parla | Durata | Notebook |
 |--:|---|---|--:|---|
-| 1 | [NumPy: ragionare per vettori](stages/01-hands-on-maths/01-numpy-vectors/README.it.md) | Shape, broadcasting e operazioni vettoriali: le basi per leggere e scrivere qualsiasi codice di machine learning. | 60&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/01-hands-on-maths/01-numpy-vectors/lesson.ipynb) |
-| 2 | [L'algebra lineare che si usa davvero](stages/01-hands-on-maths/02-linear-algebra/README.it.md) | Matrici come trasformazioni, proiezioni e SVD: che cosa conserva un modello e che cosa butta via. | 75&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/01-hands-on-maths/02-linear-algebra/lesson.ipynb) |
-| 3 | [La probabilità che serve nel machine learning](stages/01-hands-on-maths/03-probability-for-ml/README.it.md) | Verosimiglianza, entropia e cross-entropy: da dove arrivano le loss che usi tutti i giorni. | 75&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/01-hands-on-maths/03-probability-for-ml/lesson.ipynb) |
-| 4 | [Gradienti e autodiff da zero](stages/01-hands-on-maths/04-gradients-autodiff/README.it.md) | Un motore di differenziazione automatica in 50 righe, basato sullo stesso principio di PyTorch. | 100&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/01-hands-on-maths/04-gradients-autodiff/lesson.ipynb) |
+| 1 | [Vettori, matrici e NumPy](stages/01-the-maths-you-need/01-numpy-vectors/README.it.md) | Come si trasformano le cose in numeri, come si misura quanto si somigliano e come si fanno milioni di calcoli in pochi millesimi di secondo. | 120&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/01-the-maths-you-need/01-numpy-vectors/lesson.ipynb) |
+| 2 | [Algebra lineare: che cosa fa una matrice](stages/01-the-maths-you-need/02-linear-algebra/README.it.md) | Una matrice trasforma i vettori: li allunga, li ruota, li schiaccia. Capire come lo fa ti serve per leggere qualsiasi modello, e anche per comprimere una foto. | 150&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/01-the-maths-you-need/02-linear-algebra/lesson.ipynb) |
+| 3 | [Funzioni, esponenziali e logaritmi](stages/01-the-maths-you-need/03-functions-exp-log/README.it.md) | Che cos'è una funzione, perché le cose che raddoppiano ci ingannano, a che cosa servono i logaritmi e come fa un modello a trasformare punteggi in probabilità. | 120&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/01-the-maths-you-need/03-functions-exp-log/lesson.ipynb) |
+| 4 | [Derivate, gradienti e chain rule](stages/01-the-maths-you-need/04-derivatives-chain-rule/README.it.md) | Come si misura l'effetto di una piccola modifica, e come lo si segue attraverso tante funzioni in fila. È la matematica che permette a un modello di imparare. | 150&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/01-the-maths-you-need/04-derivatives-chain-rule/lesson.ipynb) |
+| 5 | [Probabilità: ragionare con l'incertezza](stages/01-the-maths-you-need/05-probability-for-ml/README.it.md) | Distribuzioni, valore atteso, probabilità condizionata e teorema di Bayes, fino a scrivere un filtro antispam e a capire come un LLM sceglie la parola successiva. | 140&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/01-the-maths-you-need/05-probability-for-ml/lesson.ipynb) |
+| 6 | [Statistica: capire se un risultato è vero o è un caso](stages/01-the-maths-you-need/06-statistics-for-ml/README.it.md) | Media e mediana, variabilità, correlazione, intervalli di confidenza. E la domanda che ti farai sempre: il nuovo modello è davvero migliore, o ha avuto fortuna? | 140&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/01-the-maths-you-need/06-statistics-for-ml/lesson.ipynb) |
+| 7 | [Entropia e cross-entropy: misurare la sorpresa](stages/01-the-maths-you-need/07-entropy-cross-entropy/README.it.md) | Quanto ci sorprende un evento, quanto è incerta una situazione e quanto costa fare previsioni sbagliate. Da qui nasce la loss usata per addestrare quasi tutti i modelli. | 130&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/01-the-maths-you-need/07-entropy-cross-entropy/lesson.ipynb) |
+| 8 | [Backpropagation e autograd da zero](stages/01-the-maths-you-need/08-gradients-autodiff/README.it.md) | Costruisci in cento righe il motore che calcola i gradienti da solo, lo stesso che sta dentro PyTorch, e lo usi per addestrare la tua prima piccola rete. | 170&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/01-the-maths-you-need/08-gradients-autodiff/lesson.ipynb) |
+| 9 | [Ottimizzazione: dal gradient descent ad Adam](stages/01-the-maths-you-need/09-optimization/README.it.md) | Sai calcolare il gradiente. Ora impari a usarlo bene: quanto deve essere lungo il passo, perché si usano pochi esempi alla volta e che cosa fa Adam, il metodo più usato per addestrare i modelli. | 150&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/01-the-maths-you-need/09-optimization/lesson.ipynb) |
 
-**Progetto: [Comprimere immagini e filtrare lo spam](stages/01-hands-on-maths/README.it.md).** Due tool da riga di comando scritti senza librerie di ML: uno comprime le immagini con la SVD, l'altro riconosce lo spam con naive Bayes.
+**Progetto: [Comprimere immagini e filtrare lo spam](stages/01-the-maths-you-need/README.it.md).** Due tool da riga di comando scritti senza librerie di ML: uno comprime le immagini con la SVD, l'altro riconosce lo spam con naive Bayes.
 
 ### 2. Machine learning classico
 
-I modelli che risolvono la maggior parte dei problemi aziendali.
+Una mappa dei modi di imparare, poi i modelli che risolvono la maggior parte dei problemi aziendali.
 
 | | Lezione | Di che cosa parla | Durata | Notebook |
 |--:|---|---|--:|---|
-| 5 | [Regressione lineare fatta bene](stages/02-classic-models/05-linear-regression/README.it.md) | Il modello più semplice, la regolarizzazione e cosa si impara guardando i residui. | 65&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/02-classic-models/05-linear-regression/lesson.ipynb) |
-| 6 | [Regressione logistica e scelta della soglia](stages/02-classic-models/06-logistic-regression/README.it.md) | Dalla probabilità alla decisione: la soglia dipende dai costi, non è sempre 0,5. | 60&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/02-classic-models/06-logistic-regression/lesson.ipynb) |
-| 7 | [Alberi decisionali e gradient boosting](stages/02-classic-models/07-gradient-boosting/README.it.md) | Ogni albero corregge gli errori dei precedenti: è il metodo da battere sui dati tabellari. | 85&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/02-classic-models/07-gradient-boosting/lesson.ipynb) |
-| 8 | [Clustering e PCA: lavorare senza etichette](stages/02-classic-models/08-clustering-pca/README.it.md) | Trovare una struttura nei dati e capire quando te la stai immaginando. | 65&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/02-classic-models/08-clustering-pca/lesson.ipynb) |
+| 10 | [I modi di imparare: la mappa del machine learning](stages/02-classic-machine-learning/10-learning-types/README.it.md) | Supervised, unsupervised, semi-supervised, self-supervised, reinforcement: cinque parole per una sola domanda, da dove arriva la risposta giusta. Le metti alla prova su un nastro di pesche, e intanto costruisci i tuoi primi due modelli: k-NN e SVM. | 150&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/02-classic-machine-learning/10-learning-types/lesson.ipynb) |
+| 11 | [Regressione lineare: prevedere un numero](stages/02-classic-machine-learning/11-linear-regression/README.it.md) | Quanto vale una casa? Costruisci da zero il modello più semplice che ci sia, impari a leggere i suoi errori e scopri perché a volte conviene tenerlo a freno. | 150&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/02-classic-machine-learning/11-linear-regression/lesson.ipynb) |
+| 12 | [Regressione logistica: dalla probabilità alla decisione](stages/02-classic-machine-learning/12-logistic-regression/README.it.md) | Questo pagamento è una frode? Trasformi un punteggio in una probabilità, addestri il modello da zero e scopri che la soglia giusta non è 0,5: dipende da quanto costa sbagliare. | 150&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/02-classic-machine-learning/12-logistic-regression/lesson.ipynb) |
+| 13 | [Alberi decisionali, random forest e gradient boosting](stages/02-classic-machine-learning/13-gradient-boosting/README.it.md) | Una serie di domande a risposta sì o no, ripetuta centinaia di volte: è il metodo da battere quando i dati stanno in una tabella. Lo costruisci da zero, un albero alla volta. | 160&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/02-classic-machine-learning/13-gradient-boosting/lesson.ipynb) |
+| 14 | [Clustering e PCA: trovare gruppi senza etichette](stages/02-classic-machine-learning/14-clustering-pca/README.it.md) | Che tipi di clienti abbiamo? Nessuno ha scritto la risposta nei dati. Costruisci k-means e PCA da zero e impari a capire quando i gruppi esistono davvero e quando te li stai immaginando. | 150&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/02-classic-machine-learning/14-clustering-pca/lesson.ipynb) |
 
-**Progetto: [Churn prediction: quali clienti chiamare](stages/02-classic-models/README.it.md).** Un modello che indica chi contattare, tenendo conto di quanto costa una telefonata e di quanto vale ogni cliente.
+**Progetto: [Churn prediction: quali clienti chiamare](stages/02-classic-machine-learning/README.it.md).** Un modello che indica chi contattare, tenendo conto di quanto costa una telefonata e di quanto vale ogni cliente.
 
 ### 3. Valutare bene un modello
 
-Split, metriche e calibrazione: è qui che si vede la differenza tra un principiante e un professionista.
+Split, metriche, calibrazione, anomalie e spiegazioni: è qui che si vede la differenza tra un principiante e un professionista.
 
 | | Lezione | Di che cosa parla | Durata | Notebook |
 |--:|---|---|--:|---|
-| 9 | [Dividere i dati ed evitare il leakage](stages/03-not-being-fooled/09-data-splits-leakage/README.it.md) | Perché un modello perfetto in laboratorio può fallire il primo giorno. | 60&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/03-not-being-fooled/09-data-splits-leakage/lesson.ipynb) |
-| 10 | [Scegliere la metrica giusta](stages/03-not-being-fooled/10-classification-metrics/README.it.md) | Precision, recall, ROC e PR: la metrica si decide prima del modello. | 60&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/03-not-being-fooled/10-classification-metrics/lesson.ipynb) |
-| 11 | [Classi sbilanciate e calibrazione](stages/03-not-being-fooled/11-calibration-imbalance/README.it.md) | Pesi, resampling e calibrazione: quando 0,8 vuol dire davvero 80%. | 60&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/03-not-being-fooled/11-calibration-imbalance/lesson.ipynb) |
-| 12 | [Feature engineering: costruire feature utili](stages/03-not-being-fooled/12-feature-engineering/README.it.md) | Categorie, date, aggregati e target encoding, senza introdurre leakage. | 65&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/03-not-being-fooled/12-feature-engineering/lesson.ipynb) |
-| 13 | [Previsioni su serie temporali](stages/03-not-being-fooled/13-time-series/README.it.md) | Baseline ingenue, walk-forward validation e lag feature. | 65&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/03-not-being-fooled/13-time-series/lesson.ipynb) |
+| 15 | [Dividere i dati ed evitare il leakage](stages/03-evaluating-a-model-properly/15-data-splits-leakage/README.it.md) | Un modello può prendere 100% nei tuoi test e fallire il primo giorno di lavoro. Impari a dividere i dati in modo onesto e a scovare le informazioni che non dovevano esserci. | 140&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/03-evaluating-a-model-properly/15-data-splits-leakage/lesson.ipynb) |
+| 16 | [Precision, recall e le altre metriche](stages/03-evaluating-a-model-properly/16-classification-metrics/README.it.md) | Un modello con il 98% di accuracy può essere inutile. Impari a leggere i quattro esiti possibili, a scegliere la metrica giusta per il problema e a scoprire i gruppi che la media nasconde. | 140&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/03-evaluating-a-model-properly/16-classification-metrics/lesson.ipynb) |
+| 17 | [Classi rare e probabilità calibrate](stages/03-evaluating-a-model-properly/17-calibration-imbalance/README.it.md) | Se il modello dice 30%, succede davvero 30 volte su 100? Impari a controllarlo, a capire perché bilanciare le classi rovina le probabilità e a correggerle in tre modi. | 140&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/03-evaluating-a-model-properly/17-calibration-imbalance/lesson.ipynb) |
+| 18 | [Feature engineering: dare al modello le domande giuste](stages/03-evaluating-a-model-properly/18-feature-engineering/README.it.md) | "200 euro" dice poco, "dieci volte la spesa abituale" dice quasi tutto. Impari a costruire feature che aiutano davvero: rapporti, date, categorie, medie nel tempo e valori mancanti. | 145&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/03-evaluating-a-model-properly/18-feature-engineering/lesson.ipynb) |
+| 19 | [Serie temporali: prevedere i prossimi giorni](stages/03-evaluating-a-model-properly/19-time-series/README.it.md) | Quante pagnotte infornare la settimana prossima? Scomponi le vendite, costruisci un modello che batte la regola ingenua e trasformi la previsione in una decisione, con il suo margine di errore. | 150&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/03-evaluating-a-model-properly/19-time-series/lesson.ipynb) |
+| 20 | [Anomaly detection: trovare quello che non dovrebbe esserci](stages/03-evaluating-a-model-properly/20-anomaly-detection/README.it.md) | Una pompa si rompe due volte l'anno, quindi di guasti da mostrare a un modello quasi non ce ne sono. Impari a riconoscere lo strano conoscendo bene il normale: soglie robuste, Mahalanobis, isolation forest, LOF e autoencoder, tutti alla prova sugli stessi quattro guasti. | 160&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/03-evaluating-a-model-properly/20-anomaly-detection/lesson.ipynb) |
+| 21 | [Spiegare un modello: valori di Shapley, equità e regole](stages/03-evaluating-a-model-properly/21-explainability-fairness/README.it.md) | Una banca dice no a Marco e Marco chiede perché. Costruisci da zero i valori di Shapley, trovi che cosa cambierebbe la risposta e controlli se il modello tratta allo stesso modo gruppi diversi. | 140&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/03-evaluating-a-model-properly/21-explainability-fairness/lesson.ipynb) |
 
-**Progetto: [Verificare il modello di qualcun altro](stages/03-not-being-fooled/README.it.md).** Scegli un notebook pubblico molto votato, controlla se i risultati reggono e pubblica la tua analisi, con rispetto per chi l'ha scritto.
+**Progetto: [Verificare il modello di qualcun altro](stages/03-evaluating-a-model-properly/README.it.md).** Scegli un notebook pubblico molto votato, controlla se i risultati reggono e pubblica la tua analisi, con rispetto per chi l'ha scritto.
 
-### 4. Le basi del deep learning
+### 4. I dati, dal database allo streaming
+
+Da dove arrivano i dati di un modello: SQL, tabelle troppo grandi per un computer solo ed eventi in tempo reale.
+
+| | Lezione | Di che cosa parla | Durata | Notebook |
+|--:|---|---|--:|---|
+| 22 | [SQL per il machine learning](stages/04-data-from-the-database-to-streaming/22-sql-for-ml/README.it.md) | I dati di un'azienda stanno in un database, non in un file CSV. Impari a unire tabelle senza gonfiare i numeri, a usare le window function e a costruire una tabella di training che non bara sul tempo. | 140&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/04-data-from-the-database-to-streaming/22-sql-for-ml/lesson.ipynb) |
+| 23 | [Dati grandi: Spark e Databricks](stages/04-data-from-the-database-to-streaming/23-spark-databricks/README.it.md) | Quando i dati non stanno più in un computer, il lavoro si divide fra tanti. Costruisci in miniatura partizioni, shuffle, query pigre e una tabella con le versioni: le idee dietro Spark, Databricks e Delta Lake. | 145&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/04-data-from-the-database-to-streaming/23-spark-databricks/lesson.ipynb) |
+| 24 | [Dati in tempo reale: Kafka e feature store](stages/04-data-from-the-database-to-streaming/24-streaming-features/README.it.md) | Una carta rubata viene usata sei volte in mezz'ora, e i dati di ieri notte non lo sanno. Costruisci un log di eventi, conteggi sugli ultimi minuti, la gestione dei ritardi e un feature store. | 145&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/04-data-from-the-database-to-streaming/24-streaming-features/lesson.ipynb) |
+
+**Progetto: [Le stesse feature, ieri e adesso](stages/04-data-from-the-database-to-streaming/README.it.md).** Prendi un dataset pubblico di acquisti: calcola le feature con SQL per il training, poi ricalcolale un evento alla volta, come se arrivassero in diretta.
+
+### 5. Le basi del deep learning
 
 Reti neurali, attention e un metodo per capire che cosa non va quando un modello non impara.
 
 | | Lezione | Di che cosa parla | Durata | Notebook |
 |--:|---|---|--:|---|
-| 14 | [Una rete neurale completa in NumPy](stages/04-essential-deep-learning/14-neural-network/README.it.md) | Forward, backpropagation e training su dati non lineari, senza usare framework. | 100&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/04-essential-deep-learning/14-neural-network/lesson.ipynb) |
-| 15 | [Il training loop in PyTorch, riga per riga](stages/04-essential-deep-learning/15-pytorch-training-loop/README.it.md) | Dataset, loop, validation e checkpoint: la struttura che riuserai in ogni progetto. | 80&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/04-essential-deep-learning/15-pytorch-training-loop/lesson.ipynb) |
-| 16 | [Cosa fare quando la rete non impara](stages/04-essential-deep-learning/16-training-debugging/README.it.md) | Un metodo di debug: dal singolo batch alle curve, un controllo alla volta. | 60&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/04-essential-deep-learning/16-training-debugging/lesson.ipynb) |
-| 17 | [Embedding: rappresentare il significato con i vettori](stages/04-essential-deep-learning/17-embeddings/README.it.md) | Come si ricavano dal contesto, come si confrontano e come si usano per la ricerca semantica. | 80&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/04-essential-deep-learning/17-embeddings/lesson.ipynb) |
-| 18 | [L'attention, un tensore alla volta](stages/04-essential-deep-learning/18-attention/README.it.md) | Query, key, value, maschera causale e multi-head: il meccanismo al centro di ogni transformer. | 100&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/04-essential-deep-learning/18-attention/lesson.ipynb) |
+| 25 | [La tua prima rete neurale completa](stages/05-deep-learning-basics/25-neural-network/README.it.md) | Metti insieme tutto il modulo: matrici, softmax, cross-entropy, backpropagation e mini-batch. Con il solo NumPy costruisci una rete che separa tre spirali intrecciate. | 180&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/05-deep-learning-basics/25-neural-network/lesson.ipynb) |
+| 26 | [Il training loop in PyTorch](stages/05-deep-learning-basics/26-pytorch-training-loop/README.it.md) | Cinque righe che si ripetono migliaia di volte: è così che impara quasi ogni rete neurale. Le scrivi una per una, aggiungi validation e checkpoint, e impari a riprendere un training interrotto. | 140&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/05-deep-learning-basics/26-pytorch-training-loop/lesson.ipynb) |
+| 27 | [La rete non impara: come trovare il problema](stages/05-deep-learning-basics/27-training-debugging/README.it.md) | Le reti neurali si rompono in silenzio: nessun errore, solo un modello mediocre. Impari sei controlli da fare sempre nello stesso ordine, e li metti alla prova su cinque reti difettose. | 135&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/05-deep-learning-basics/27-training-debugging/lesson.ipynb) |
+| 28 | [Embedding: rappresentare il significato con i vettori](stages/05-deep-learning-basics/28-embeddings/README.it.md) | Come fa un computer a sapere che gatto e cane si assomigliano più di gatto e camion? Lo scopre dai testi, e tu costruisci il sistema che lo fa: prima contando le parole, poi con una piccola rete. | 150&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/05-deep-learning-basics/28-embeddings/lesson.ipynb) |
+| 29 | [Attention: come le parole si influenzano a vicenda](stages/05-deep-learning-basics/29-attention/README.it.md) | Il meccanismo al centro di tutti gli LLM, costruito un passo alla volta: query, key, value, maschera causale, multi-head, posizione e KV cache. | 170&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/05-deep-learning-basics/29-attention/lesson.ipynb) |
 
-**Progetto: [Tre classificatori di testo a confronto](stages/04-essential-deep-learning/README.it.md).** TF-IDF con regressione logistica, embedding con classificatore lineare, transformer con fine-tuning: chi vince, e a che costo?
+**Progetto: [La rete che non impara](stages/05-deep-learning-basics/README.it.md).** Addestra una rete in PyTorch su immagini piccole, poi rompila apposta in cinque modi diversi e costruisci una guida per riconoscere ogni guasto dalle curve.
 
-### 5. Dal modello alla produzione
+### 6. Modelli di linguaggio e raccomandazioni
 
-Pipeline riproducibili, experiment tracking e un'API affidabile.
-
-| | Lezione | Di che cosa parla | Durata | Notebook |
-|--:|---|---|--:|---|
-| 19 | [Dal notebook alla pipeline](stages/05-from-model-to-system/19-ml-pipelines/README.it.md) | Step riproducibili, dati validati e un solo artefatto da portare in produzione. | 65&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/05-from-model-to-system/19-ml-pipelines/lesson.ipynb) |
-| 20 | [Experiment tracking e confronti affidabili](stages/05-from-model-to-system/20-experiment-tracking/README.it.md) | Tracciare le prove, cercare gli iperparametri e confrontare i modelli tenendo conto dell'incertezza. | 55&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/05-from-model-to-system/20-experiment-tracking/lesson.ipynb) |
-| 21 | [Esporre un modello con un'API](stages/05-from-model-to-system/21-model-serving/README.it.md) | Schemi, test, container e deploy da cui si può sempre tornare indietro. | 70&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/05-from-model-to-system/21-model-serving/lesson.ipynb) |
-| 22 | [Training-serving skew: quando offline e produzione non coincidono](stages/05-from-model-to-system/22-training-serving-skew/README.it.md) | Una sola definizione per ogni feature, calcolata con i dati disponibili in quel momento. | 60&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/05-from-model-to-system/22-training-serving-skew/lesson.ipynb) |
-
-**Progetto: [Un servizio di ML completo](stages/05-from-model-to-system/README.it.md).** Dai dati grezzi all'API in un container: un comando per il training, uno per il deploy e uno per il rollback.
-
-### 6. Monitorare e migliorare
-
-Come dimostrare che il modello è utile, accorgersi quando peggiora e farlo crescere.
+Adattare un modello già addestrato ai tuoi testi, cavarsela con poche etichette, misurare le sue risposte e consigliare la cosa giusta alla persona giusta.
 
 | | Lezione | Di che cosa parla | Durata | Notebook |
 |--:|---|---|--:|---|
-| 23 | [A/B test per i modelli](stages/06-keeping-it-alive/23-ab-testing/README.it.md) | Dimensione del campione, metriche di controllo e trappole statistiche. | 60&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/06-keeping-it-alive/23-ab-testing/lesson.ipynb) |
-| 24 | [Drift: quando i dati cambiano](stages/06-keeping-it-alive/24-drift-monitoring/README.it.md) | Tenere sotto controllo input, output e prestazioni prima che se ne accorgano gli utenti. | 60&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/06-keeping-it-alive/24-drift-monitoring/lesson.ipynb) |
-| 25 | [CI/CD per il machine learning](stages/06-keeping-it-alive/25-ci-cd-ml/README.it.md) | Testare codice, dati e modello, e fare deploy sapendo di poter tornare indietro. | 60&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/06-keeping-it-alive/25-ci-cd-ml/lesson.ipynb) |
-| 26 | [Quantizzazione: gli stessi pesi in meno bit](stages/06-keeping-it-alive/26-quantization/README.it.md) | Scale, zero point e calibrazione per avere modelli più piccoli e veloci. | 70&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/06-keeping-it-alive/26-quantization/lesson.ipynb) |
-| 27 | [Training su più GPU](stages/06-keeping-it-alive/27-distributed-training/README.it.md) | Data parallelism, gradient accumulation e quando ne vale davvero la pena. | 70&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/06-keeping-it-alive/27-distributed-training/lesson.ipynb) |
+| 30 | [Fine-tuning di un transformer con Hugging Face](stages/06-language-models-and-recommendations/30-finetuning-transformers/README.it.md) | Hai 40 messaggi etichettati e cinque categorie. Partendo da zero un modello ne azzecca 39 su 100, partendo da uno che ha già letto migliaia di testi arriva a 96. Costruisci tutto il percorso, poi lo rifai con Hugging Face. | 145&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/06-language-models-and-recommendations/30-finetuning-transformers/lesson.ipynb) |
+| 31 | [Imparare con pochi dati etichettati](stages/06-language-models-and-recommendations/31-few-labels/README.it.md) | 1.297 immagini in archivio e il tempo di etichettarne 40. Il training normale si ferma al 75%. Con self-training, grafi, self-supervised learning e active learning, le stesse 40 etichette arrivano al 97,6%: quasi come averle tutte. | 170&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/06-language-models-and-recommendations/31-few-labels/lesson.ipynb) |
+| 32 | [Fine-tuning con LoRA](stages/06-language-models-and-recommendations/32-lora-finetuning/README.it.md) | Insegnare un comportamento nuovo a un modello già addestrato, modificando meno dell'1% dei suoi numeri. Costruisci LoRA da zero, lo confronti con il fine-tuning completo e capisci quando non serve. | 105&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/06-language-models-and-recommendations/32-lora-finetuning/lesson.ipynb) |
+| 33 | [Valutare un'applicazione LLM](stages/06-language-models-and-recommendations/33-llm-evals/README.it.md) | Hai cambiato il prompt: è migliorato o peggiorato? Impari a trasformare gli errori veri in controlli automatici, a usare un LLM come giudice senza farti ingannare e a decidere se pubblicare una nuova versione. | 100&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/06-language-models-and-recommendations/33-llm-evals/lesson.ipynb) |
+| 34 | [Sistemi di raccomandazione: scegliere che cosa mostrare](stages/06-language-models-and-recommendations/34-recommenders-ranking/README.it.md) | Seicento film, dieci posti sullo schermo. Costruisci un sistema che impara i gusti da chi ha visto cosa, funziona anche con i film appena usciti e non si fa ingannare dai clic. | 145&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/06-language-models-and-recommendations/34-recommenders-ranking/lesson.ipynb) |
 
-**Progetto: [Progetto finale: sei mesi di produzione in una settimana](stages/06-keeping-it-alive/README.it.md).** Simula sei mesi di traffico sul tuo servizio, fatti nascondere drift e guasti da un'altra persona e gestisci tutto come se fosse reale.
+**Progetto: [Tre classificatori di testo a confronto](stages/06-language-models-and-recommendations/README.it.md).** TF-IDF con regressione logistica, embedding con classificatore lineare, transformer con fine-tuning: chi vince, e a che costo?
+
+### 7. Reinforcement learning
+
+Imparare provando, senza la risposta giusta: dalle scelte ripetute di ogni giorno agli agenti con le reti neurali.
+
+| | Lezione | Di che cosa parla | Durata | Notebook |
+|--:|---|---|--:|---|
+| 35 | [Reinforcement learning: imparare provando](stages/07-reinforcement-learning/35-rl-basics/README.it.md) | Nessuno ti dice qual è la mossa giusta: provi, e scopri com'è andata. Scegli tra cinque trattorie, insegni a un robot ad arrivare alla ricarica senza cadere dalle scale e trovi quanti mazzi di rose comprare ogni sera. | 170&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/07-reinforcement-learning/35-rl-basics/lesson.ipynb) |
+| 36 | [Reinforcement learning con le reti neurali](stages/07-reinforcement-learning/36-deep-rl/README.it.md) | Una scopa in equilibrio su un carrello, e una rete neurale che impara a non farla cadere. Costruisci DQN, policy gradient e PPO, poi insegni all'agente i gusti di una persona a partire da 300 confronti: la stessa idea con cui si raffinano gli LLM. | 190&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/07-reinforcement-learning/36-deep-rl/lesson.ipynb) |
+
+**Progetto: [Un agente che gestisce il magazzino](stages/07-reinforcement-learning/README.it.md).** Scegli un negozio che conosci, simula vendite, consegne e merce che scade, poi allena un agente che decide ogni sera che cosa ordinare. Deve battere la regola che il negozio userebbe oggi.
+
+### 8. Dal modello alla produzione
+
+Pipeline riproducibili, experiment tracking, un'API affidabile e controlli automatici a ogni modifica.
+
+| | Lezione | Di che cosa parla | Durata | Notebook |
+|--:|---|---|--:|---|
+| 37 | [Pipeline di training: dal notebook a un processo affidabile](stages/08-from-model-to-production/37-ml-pipelines/README.it.md) | Un modello va riaddestrato ogni mese, da qualcuno che non sei tu. Trasformi il notebook in sette passi che controllano i dati, si fermano se qualcosa non torna e pubblicano solo modelli migliori. | 140&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/08-from-model-to-production/37-ml-pipelines/lesson.ipynb) |
+| 38 | [Esperimenti: tenerne traccia e confrontarli bene](stages/08-from-model-to-production/38-experiment-tracking/README.it.md) | Dopo trenta prove nessuno ricorda quale fosse la migliore, né perché. Costruisci un registro, impari a cercare le impostazioni con metodo e a distinguere un miglioramento vero da un colpo di fortuna. | 135&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/08-from-model-to-production/38-experiment-tracking/lesson.ipynb) |
+| 39 | [Model serving: mettere un modello a disposizione di un'app](stages/08-from-model-to-production/39-model-serving/README.it.md) | Un modello salvato in un file non serve a nessuno. Costruisci un servizio che riceve richieste, rifiuta quelle sbagliate, prova una versione nuova senza rischi e torna indietro in pochi secondi. | 145&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/08-from-model-to-production/39-model-serving/lesson.ipynb) |
+| 40 | [Training-serving skew: quando il modello vede dati diversi](stages/08-from-model-to-production/40-training-serving-skew/README.it.md) | Nel notebook il modello è ottimo, in produzione sbaglia. Il modello è lo stesso: sono cambiati i numeri che riceve. Impari da dove nascono le differenze e come scoprirle in un giorno. | 135&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/08-from-model-to-production/40-training-serving-skew/lesson.ipynb) |
+| 41 | [Docker e CI/CD: pubblicare senza rompere niente](stages/08-from-model-to-production/41-docker-cicd/README.it.md) | Un'app AI cambia ogni settimana: codice, prompt, modello. Impari a impacchettarla perché funzioni ovunque e a costruire una pipeline che ferma da sola le versioni peggiorate. | 130&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/08-from-model-to-production/41-docker-cicd/lesson.ipynb) |
+
+**Progetto: [Un servizio di ML completo](stages/08-from-model-to-production/README.it.md).** Dai dati grezzi all'API in un container: un comando per il training, uno per il deploy e uno per il rollback.
+
+### 9. Il cloud
+
+Far girare training e modelli su computer a noleggio, con i permessi giusti e senza sorprese in fattura.
+
+| | Lezione | Di che cosa parla | Durata | Notebook |
+|--:|---|---|--:|---|
+| 42 | [Le basi del cloud: permessi, reti, segreti e costi](stages/09-the-cloud/42-cloud-basics/README.it.md) | Prima di mettere online qualcosa devi sapere chi può toccarlo, chi può raggiungerlo e quanto costa quando non lo usa nessuno. Costruisci in miniatura il controllo dei permessi, un firewall, i link a tempo e una bolletta con i prezzi veri. | 130&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/09-the-cloud/42-cloud-basics/lesson.ipynb) |
+| 43 | [Deploy sul cloud: container, Kubernetes e Terraform](stages/09-the-cloud/43-cloud-deploy/README.it.md) | Dove far girare un'app AI, quante copie servono e chi le rimette in piedi quando cadono. Scrivi in miniatura il ciclo di Kubernetes, un autoscaler e il piano di Terraform, poi vedi quelli veri. | 130&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/09-the-cloud/43-cloud-deploy/lesson.ipynb) |
+| 44 | [Piattaforme ML sul cloud: SageMaker, Azure ML e model registry](stages/09-the-cloud/44-ml-platforms-cloud/README.it.md) | Un notebook con GPU dimenticato acceso costa 1.285 dollari al mese. Ricostruisci in piccolo i quattro pezzi di ogni piattaforma, dal job di training all'endpoint, e impari a scegliere quello che costa meno. | 140&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/09-the-cloud/44-ml-platforms-cloud/lesson.ipynb) |
+
+**Progetto: [Il tuo servizio, sul cloud](stages/09-the-cloud/README.it.md).** Porta sul cloud il servizio del modulo precedente: training su richiesta, registro dei modelli e API, con un tetto di spesa deciso prima di cominciare.
+
+### 10. Monitorare e migliorare
+
+Come dimostrare che il modello è utile, accorgersi quando peggiora, farlo crescere e progettare un sistema intero.
+
+| | Lezione | Di che cosa parla | Durata | Notebook |
+|--:|---|---|--:|---|
+| 45 | [A/B test: il modello nuovo serve davvero?](stages/10-monitoring-and-improving/45-ab-testing/README.it.md) | Un modello più accurato può far guadagnare meno. L'unico modo per saperlo è provarlo su metà degli utenti. Impari a farlo bene: quante persone servono, quanto aspettare e come non illudersi. | 140&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/10-monitoring-and-improving/45-ab-testing/lesson.ipynb) |
+| 46 | [Drift: accorgersi che il mondo è cambiato](stages/10-monitoring-and-improving/46-drift-monitoring/README.it.md) | Un modello non si rompe: invecchia. I clienti cambiano, i prezzi salgono, i truffatori imparano. Costruisci un sistema che se ne accorge in tempo, senza svegliarti ogni notte per niente. | 140&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/10-monitoring-and-improving/46-drift-monitoring/lesson.ipynb) |
+| 47 | [CI/CD per il machine learning: rilasciare senza paura](stages/10-monitoring-and-improving/47-ci-cd-ml/README.it.md) | Un modello può avere una metrica migliore e comportarsi peggio. Costruisci i controlli automatici che lo scoprono prima dei clienti: test sul codice, sul comportamento, sui gruppi e sulla versione esatta. | 135&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/10-monitoring-and-improving/47-ci-cd-ml/lesson.ipynb) |
+| 48 | [MLOps: tenere in vita un modello per anni](stages/10-monitoring-and-improving/48-mlops/README.it.md) | Mettere online un modello è l'inizio. Costruisci in piccolo il ciclo completo: versioni di dati e modelli, regole per riaddestrare, promozione, rollback e il percorso all'indietro da una risposta ai dati. | 150&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/10-monitoring-and-improving/48-mlops/lesson.ipynb) |
+| 49 | [Quantizzazione: modelli più piccoli](stages/10-monitoring-and-improving/49-quantization/README.it.md) | Un modello che occupa 16 GB può stare in 4, quasi senza perdere qualità. Vedi come si arrotondano milioni di pesi, perché un solo numero può rovinare tutto e come si rimedia. | 95&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/10-monitoring-and-improving/49-quantization/lesson.ipynb) |
+| 50 | [Training distribuito: quando una GPU non basta](stages/10-monitoring-and-improving/50-distributed-training/README.it.md) | Il modello non entra in memoria, oppure il training dura un mese. Scopri dove finiscono i gigabyte, come si divide il lavoro tra più GPU e perché con il doppio delle schede non vai al doppio della velocità. | 135&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/10-monitoring-and-improving/50-distributed-training/lesson.ipynb) |
+| 51 | [Progettare un sistema ML dall'inizio alla fine](stages/10-monitoring-and-improving/51-ml-system-design/README.it.md) | «Vogliamo bloccare le frodi con l'AI.» Da dove cominci? Un metodo in otto passi, con i conti da fare a ogni passo, applicato a due casi completi. È anche la domanda che fanno ai colloqui. | 150&nbsp;min | [Colab](https://colab.research.google.com/github/ggbifulco/ml-engineer-from-scratch/blob/main/stages/10-monitoring-and-improving/51-ml-system-design/lesson.ipynb) |
+
+**Progetto: [Progetto finale: sei mesi di produzione in una settimana](stages/10-monitoring-and-improving/README.it.md).** Simula sei mesi di traffico sul tuo servizio, fatti nascondere drift e guasti da un'altra persona e gestisci tutto come se fosse reale.
 
 ## Gli altri percorsi
 
-- **[AI Engineer from scratch](https://github.com/ggbifulco/ai-engineer-from-scratch)**: Dai primi tensori agli agenti in produzione
+- **[AI Engineer from scratch](https://github.com/ggbifulco/ai-engineer-from-scratch)**: Dal primo vettore a un prodotto AI online
 - **[Computer Vision Engineer from scratch](https://github.com/ggbifulco/computer-vision-engineer-from-scratch)**: Dai pixel a una telecamera che capisce quello che vede
 
 Alcune lezioni fanno parte di più percorsi: se ne hai già completata una, puoi saltarla.
